@@ -1,0 +1,17 @@
+# Configuración para Netlify (hosting gratuito con funciones de servidor para los pagos)
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[headers]]
+  for = "/catalogo.js"
+  [headers.values]
+    Cache-Control = "public, max-age=300"

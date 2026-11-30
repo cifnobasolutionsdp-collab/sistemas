@@ -6,15 +6,21 @@
 <title>davidhawk900</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="davidhawk900: tienda de simuladores MOZA (simracing, vuelo y más), carreras, torneos y eventos de videojuegos en México.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/logo-circulo.png">
+<meta property="og:title" content="davidhawk900">
+<meta property="og:description" content="Simuladores MOZA, carreras de simracing, torneos y el podcast Entre Juegos y Manzanas.">
+<meta property="og:image" content="img/logo.jpg">
+<meta name="theme-color" content="#1d2530">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* Layout: pit-wall de noche — bandas a todo lo ancho con franja de piano (kerb) como separador; datos en tipografía de telemetría. */
+/* Layout: pit-wall de noche con la identidad del halcón — grafito azulado, naranja de marca; bandas a todo lo ancho con franja de piano (kerb) como separador; datos en tipografía de telemetría. */
 :root{
-  --bg:#0c1017; --surface:#141a24; --surface2:#1b2330; --line:#2a3443;
-  --fg:#e9eef5; --muted:#8e9bad; --amber:#ffb31f; --on-amber:#1a1100;
-  --cyan:#3fd0ff; --red:#ff4d3d; --ok:#3ddc84; --warn:#ffb31f;
+  --bg:#141a21; --surface:#1c242e; --surface2:#242e3a; --line:#334050;
+  --fg:#eef1f4; --muted:#97a3b2; --amber:#f7841f; --on-amber:#1a0c00;
+  --cyan:#55c8f0; --red:#ff5a3c; --ok:#3ddc84; --warn:#ffb01f;
   --shadow:0 18px 40px -18px rgba(0,0,0,.7);
   --f-display:"Saira Extra Condensed","Arial Narrow",Impact,sans-serif;
   --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -25,16 +31,16 @@
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --bg:#eef1f5; --surface:#ffffff; --surface2:#e2e7ee; --line:#cad3de;
-    --fg:#101622; --muted:#536073; --amber:#c47800; --on-amber:#ffffff;
-    --cyan:#0a7aa8; --red:#d3302a; --ok:#11804a; --warn:#a86400;
+    --bg:#f1f3f6; --surface:#ffffff; --surface2:#e4e8ee; --line:#ccd4de;
+    --fg:#151b23; --muted:#56616f; --amber:#c95a00; --on-amber:#ffffff;
+    --cyan:#0a74a0; --red:#d3302a; --ok:#11804a; --warn:#a05f00;
     --shadow:0 18px 40px -22px rgba(20,30,50,.35); color-scheme:light;
   }
 }
 :root[data-theme="light"]{
-  --bg:#eef1f5; --surface:#ffffff; --surface2:#e2e7ee; --line:#cad3de;
-  --fg:#101622; --muted:#536073; --amber:#c47800; --on-amber:#ffffff;
-  --cyan:#0a7aa8; --red:#d3302a; --ok:#11804a; --warn:#a86400;
+  --bg:#f1f3f6; --surface:#ffffff; --surface2:#e4e8ee; --line:#ccd4de;
+  --fg:#151b23; --muted:#56616f; --amber:#c95a00; --on-amber:#ffffff;
+  --cyan:#0a74a0; --red:#d3302a; --ok:#11804a; --warn:#a05f00;
   --shadow:0 18px 40px -22px rgba(20,30,50,.35); color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -94,6 +100,33 @@ nav.main a:hover{color:var(--fg);background:var(--surface2)}
   .menu-btn{display:grid}
   .top-actions{margin-left:auto}
 }
+
+.logo img{width:40px;height:40px;border-radius:50%;flex:none}
+/* Banner de marca */
+.brand-banner{background:#05080d;border-bottom:1px solid var(--line)}
+.brand-banner img{display:block;width:100%;max-width:1600px;margin:0 auto;height:auto;aspect-ratio:1600/416}
+/* Podcast */
+.podcast{display:grid;grid-template-columns:200px 1fr;gap:32px;align-items:center}
+.podcast img{width:100%;max-width:200px;border-radius:16px;box-shadow:var(--shadow)}
+.podcast-copy{display:grid;gap:14px;min-width:0}
+.pod-links{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:640px){.podcast{grid-template-columns:1fr}.podcast img{max-width:140px}}
+/* Pagos */
+.paymethods{border:0;padding:0;margin:0;display:grid;gap:8px}
+.paymethods legend{font-weight:700;margin-bottom:8px;padding:0}
+.pm{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--fg);font-size:.95rem}
+.pm:has(input:checked){border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.pm input{width:auto;accent-color:var(--amber)}
+.pm small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.pm .logos{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.pm .logos span{font:700 .62rem/1 var(--f-mono);border:1px solid var(--line);border-radius:4px;padding:4px 5px;color:var(--muted)}
+.totals{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.totals div{display:flex;justify-content:space-between;color:var(--muted)}
+.totals div.grand{color:var(--fg);font-weight:700}
+.totals div.grand strong{font-family:var(--f-mono);font-size:1.4rem}
+.totals span:last-child{font-family:var(--f-mono)}
+#paypalBox{min-height:48px}
+.secure{display:flex;gap:8px;align-items:center;font-size:.8rem;color:var(--muted)}
 
 /* Hero */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
@@ -328,7 +361,7 @@ dialog::backdrop{background:rgba(5,8,12,.65)}
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#inicio" aria-label="davidhawk900, inicio">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="var(--amber)" stroke-width="3"/><path d="M5 16h7l4 6 4-6h7" fill="none" stroke="var(--fg)" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="16" r="2.6" fill="var(--amber)"/></svg>
+      <img src="img/logo-circulo.png" alt="" width="40" height="40">
       <span>davidhawk<b>900</b></span>
     </a>
     <nav class="main" id="mainNav" aria-label="Principal">
@@ -337,6 +370,7 @@ dialog::backdrop{background:rgba(5,8,12,.65)}
       <a href="#carreras">Carreras y eventos</a>
       <a href="#torneos">Torneos</a>
       <a href="#ranking">Ranking</a>
+      <a href="#podcast">Podcast</a>
       <a href="#contacto">Contacto</a>
     </nav>
     <div class="top-actions">
@@ -355,10 +389,11 @@ dialog::backdrop{background:rgba(5,8,12,.65)}
 </header>
 
 <main>
+<div class="brand-banner"><img src="img/banner.jpg" alt="davidhawk900. Podcast de experiencias con los productos de Apple. Gaming, Sim Racing, Entre Juegos y Manzanas." width="1600" height="416"></div>
 <section class="hero" id="inicio">
   <div class="wrap">
     <div class="hero-copy">
-      <div class="eyebrow">Simracing · Simulación de vuelo · eSports</div>
+      <div class="eyebrow">Gaming · Sim Racing · Entre Juegos y Manzanas</div>
       <h1>Tu cockpit<br>empieza <em>aquí</em></h1>
       <p class="lead">Bases direct drive, volantes, pedales y controles de vuelo MOZA con precio en pesos y entrega en México. Y cuando lo tengas armado, corre con nosotros: carreras semanales, torneos y premios.</p>
       <div class="hero-ctas">
@@ -558,6 +593,19 @@ dialog::backdrop{background:rgba(5,8,12,.65)}
   </div>
 </section>
 
+<!-- PODCAST -->
+<section class="band" id="podcast">
+  <div class="wrap podcast">
+    <img src="img/logo.jpg" alt="Logo de davidhawk900: halcón naranja" width="600" height="600" loading="lazy">
+    <div class="podcast-copy">
+      <div class="eyebrow">Podcast</div>
+      <h2>Entre Juegos y Manzanas</h2>
+      <p class="lead">El podcast de davidhawk900: experiencias con los productos de Apple, gaming y simracing. Probamos el equipo que vendemos y te contamos qué vale la pena antes de que compres.</p>
+      <div class="pod-links" id="podLinks"></div>
+    </div>
+  </div>
+</section>
+
 <!-- CONTACTO -->
 <section class="band alt" id="contacto">
   <div class="wrap">
@@ -598,10 +646,10 @@ dialog::backdrop{background:rgba(5,8,12,.65)}
 <footer>
   <div class="wrap">
     <div class="foot-row">
-      <a class="logo" href="#inicio"><span>davidhawk<b>900</b></span></a>
+      <a class="logo" href="#inicio"><img src="img/logo-circulo.png" alt="" width="40" height="40" loading="lazy"><span>davidhawk<b>900</b></span></a>
       <span id="contactLine"></span>
     </div>
-    <p>Precios en pesos mexicanos, vigentes al 6 de diciembre de 2026 y sujetos a cambio sin previo aviso. El envío se cotiza según destino. MOZA y Trak Racer son marcas de sus respectivos dueños; davidhawk900 es distribuidor independiente.</p>
+    <p>Precios en pesos mexicanos, vigentes al 6 de diciembre de 2026 y sujetos a cambio sin previo aviso. Pagos con tarjeta procesados por Stripe y PayPal; davidhawk900 no guarda datos de tarjetas. MOZA y Trak Racer son marcas de sus respectivos dueños; davidhawk900 es distribuidor independiente.</p>
     <p>© <span id="yr">2026</span> davidhawk900</p>
   </div>
 </footer>
@@ -627,14 +675,28 @@ dialog::backdrop{background:rgba(5,8,12,.65)}
     <div class="form-grid">
       <label>Nombre completo<input id="oName" required autocomplete="name"></label>
       <label>Teléfono / WhatsApp<input id="oPhone" type="tel" required autocomplete="tel"></label>
+      <label>Correo (para tu recibo)<input id="oMail" type="email" required autocomplete="email"></label>
       <label>Ciudad y estado<input id="oCity" required autocomplete="address-level2"></label>
-      <label>Entrega
-        <select id="oShip"><option>Envío a domicilio</option><option>Recoger en tienda</option></select>
+      <label class="full">Entrega
+        <select id="oShip"><option value="domicilio">Envío a domicilio</option><option value="tienda">Recoger en tienda</option></select>
       </label>
       <label class="full">Comentarios<textarea id="oNote" rows="2" placeholder="Factura, horario de entrega…"></textarea></label>
     </div>
-    <div class="tot-row"><span>Total productos</span><strong id="coTotal">$0</strong></div>
-    <button class="btn btn-primary" type="submit">Generar pedido</button>
+    <fieldset class="paymethods">
+      <legend>Forma de pago</legend>
+      <label class="pm"><input type="radio" name="pm" value="stripe" checked><span><b>Tarjeta, Apple Pay u OXXO</b><small>Crédito o débito. Pago seguro con Stripe.</small></span><span class="logos"><span>VISA</span><span>MC</span><span>AMEX</span><span>OXXO</span></span></label>
+      <label class="pm"><input type="radio" name="pm" value="paypal"><span><b>PayPal</b><small>Con tu cuenta PayPal o con tarjeta sin cuenta.</small></span><span class="logos"><span>PAYPAL</span></span></label>
+      <label class="pm"><input type="radio" name="pm" value="manual"><span><b>Transferencia o pago en tienda</b><small>Te mandamos los datos de pago por WhatsApp o correo.</small></span><span class="logos"><span>SPEI</span></span></label>
+    </fieldset>
+    <div class="totals">
+      <div><span>Productos</span><span id="coSub">$0</span></div>
+      <div><span>Envío</span><span id="coShip">$0</span></div>
+      <div class="grand"><span>Total</span><strong id="coTotal">$0</strong></div>
+    </div>
+    <p class="note" id="payNote"></p>
+    <button class="btn btn-primary" type="submit" id="payBtn">Pagar</button>
+    <div id="paypalBox" hidden></div>
+    <div class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Los datos de tu tarjeta los captura Stripe o PayPal; nunca pasan por nuestro servidor.</div>
   </form>
 </dialog>
 
@@ -671,17 +733,25 @@ dialog::backdrop{background:rgba(5,8,12,.65)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="catalogo.js"></script>
 <script>
 /* ============ CONFIGURACIÓN ============
    Cambia estos datos cuando tengas tus canales oficiales. */
 const CONFIG = {
   whatsapp: "",            // Solo dígitos con lada de país, p. ej. "5215512345678". Vacío = solo copiar mensaje.
   email: "ventas@davidhawk900.com", // Correo que se muestra en la página (cámbialo por el tuyo)
-  ivaIncluido: true        // true: el precio mostrado ya incluye IVA. Confírmalo con tu lista.
+  pagos: {
+    api: "/api",           // Ruta de las funciones de pago (Netlify). No la cambies si usas netlify.toml.
+    stripe: false,         // true cuando ya pusiste STRIPE_SECRET_KEY en Netlify
+    paypalClientId: "",    // Client ID público de tu app de PayPal (el secreto va solo en Netlify)
+    paypalSandbox: true    // true = pruebas; false cuando PAYPAL_ENV sea "live"
+  },
+  podcast: {               // Enlaces del podcast; los vacíos no se muestran
+    apple: "", spotify: "", youtube: ""
+  }
 };
 
-/* Catálogo: precio de venta sugerido (MSRP) de la lista Quantum del 26-nov-2026. */
-const PRODUCTS = [{"s":"carreras","b":"MOZA","c":"Bases direct drive","k":"RS080","n":"BASE R9 V3 WHEEL BASE","new":0,"p":7999,"st":0,"tr":9,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Bases direct drive","k":"RS081","n":"R12 V2 WHEEL BASE","new":0,"p":12199,"st":0,"tr":7,"eta":"22 dic 2026"},{"s":"carreras","b":"MOZA","c":"Bases direct drive","k":"RS101","n":"BASE R16 ULTRA WHEEL BASE","new":1,"p":13699,"st":0,"tr":8,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Bases direct drive","k":"RS090","n":"R21 ULTRA WHEEL BASE – 21NM TORQUE – BASE PROFESIONAL PARA SIM RACING","new":0,"p":19569,"st":0,"tr":8,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Bases direct drive","k":"RS091","n":"R25 ULTRA 25NM – BASE DE VOLANTE PROFESIONAL PARA SIMULADOR","new":0,"p":24339,"st":0,"tr":5,"eta":"22 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS046","n":"MOD ARO REDONDO 12 PULGADAS PARA VOLANTE ESX","new":1,"p":1629,"st":0,"tr":10,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS052","n":"VOLANTE ESX STEERING WHEEL PARA PC Y XBOX","new":1,"p":3499,"st":0,"tr":50,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS047","n":"KS FORMULA – VOLANTE ESTILO F1 PARA SIMULADOR DE CARRERAS","new":0,"p":5649,"st":0,"tr":55,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS057","n":"VOLANTE CS V2P STEERING WHEEL","new":0,"p":6229,"st":0,"tr":6,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS060","n":"VOLANTE TRUCK STEERING WHEEL","new":0,"p":6949,"st":0,"tr":13,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS093","n":"VOLANTE CS PRO STEERING WHEEL","new":1,"p":8659,"st":0,"tr":8,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS25","n":"VOLANTE RS V2 STEERING WHEEL LEATHER VERSION","new":0,"p":8999,"st":6,"tr":0,"eta":null},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS095","n":"KS PRO STEERING WHEEL – VOLANTE PROFESIONAL PARA SIM RACING","new":0,"p":9069,"st":0,"tr":35,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS056","n":"VOLANTE GS V2P STEERING WHEEL","new":0,"p":9959,"st":1,"tr":5,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS096","n":"VOLANTE REVUELTO SIM-RACING STEERING WHEEL","new":1,"p":10149,"st":0,"tr":3,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Volantes","k":"RS068","n":"VOLANTE FSR2 FORMULA WHEEL","new":0,"p":16389,"st":3,"tr":0,"eta":null},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS103","n":"MÓDULO DE RETROALIMENTACIÓN HÁPTICA PHF","new":1,"p":739,"st":0,"tr":75,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS073","n":"PLACA DE ACELERADOR CRP2 FULL LENGTH","new":1,"p":959,"st":0,"tr":5,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS113","n":"KIT DE RENDIMIENTO ACELERADOR / EMBRAGUE SRP LITE2","new":1,"p":989,"st":0,"tr":5,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS107","n":"PEDAL SRP LITE2 CLUTCH PEDAL","new":1,"p":1179,"st":0,"tr":45,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS102","n":"KIT DE RETROALIMENTACIÓN HÁPTICA PARA…","new":1,"p":1219,"st":0,"tr":55,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS108","n":"KIT DE RENDIMIENTO DE FRENO SRP LITE2","new":1,"p":1219,"st":0,"tr":5,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS099","n":"SRP2 CLUTCH PEDAL","new":0,"p":1329,"st":0,"tr":20,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS067","n":"CRP2 CLUTCH PEDAL","new":0,"p":2869,"st":0,"tr":13,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS083","n":"PLACA BASE PARA MBOOSTER","new":1,"p":2899,"st":0,"tr":5,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS098","n":"SRP2 RACING PEDALS","new":0,"p":4169,"st":0,"tr":25,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS11","n":"SRP DOUBLE PEDALS WITH BASE","new":0,"p":4309,"st":0,"tr":0,"eta":null},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS066","n":"CRP2 PEDALS (THROTTLE + BRAKE)","new":0,"p":10699,"st":0,"tr":5,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS082","n":"PAQUETE MBOOSTER ACTIVE PEDAL BUNDLE","new":0,"p":20799,"st":1,"tr":7,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Pedales","k":"RS076","n":"PEDAL MBOOSTER ACTIVE PEDAL","new":0,"p":22219,"st":0,"tr":1,"eta":"22 dic 2026"},{"s":"carreras","b":"MOZA","c":"Tableros","k":"RS032","n":"TABLERO ES FORMULA MOD","new":0,"p":1089,"st":0,"tr":19,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Tableros","k":"RS072","n":"TABLERO CM2 RACING DASH","new":0,"p":5119,"st":0,"tr":2,"eta":"22 dic 2026"},{"s":"carreras","b":"MOZA","c":"Bundles y simuladores completos","k":"RS053","n":"PAQUETE R3 RACING SIMULATOR PARA XBOX Y PC","new":0,"p":7479,"st":0,"tr":150,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Bundles y simuladores completos","k":"RS105","n":"SIMULADOR R5 PRO RACING SIMULATOR","new":1,"p":10339,"st":0,"tr":61,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Bundles y simuladores completos","k":"RS20","n":"PACK R5 RACING SIMULATOR BUNDLE (R5 BASE + ES WHEEL + SR-P LITE PEDAL + 15 DEGREE DESKTOP MOUNTING)","new":0,"p":10699,"st":0,"tr":0,"eta":null},{"s":"carreras","b":"MOZA","c":"Bundles y simuladores completos","k":"RS112","n":"SIMULADOR R5 PRO TRUCK DRIVING SIMULATOR","new":1,"p":12769,"st":0,"tr":32,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Bundles y simuladores completos","k":"RS071","n":"PAQUETE TRUCKING BUNDLE (R5 BASE + TSW TRUCK WHEEL + SR-P LITE PEDAL + CLAMP PARA VOLANTE TRUCK)","new":0,"p":13619,"st":0,"tr":0,"eta":null},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS069","n":"KIT DE RENDIMIENTO CRP2","new":1,"p":799,"st":0,"tr":5,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS089","n":"PLACA DE MONTAJE UNIVERSAL","new":1,"p":919,"st":0,"tr":5,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS100","n":"SRP2 REAR SUPPORT BRACKET","new":0,"p":959,"st":7,"tr":5,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS063","n":"BOTÓN DE PARO DE EMERGENCIA E-STOP","new":1,"p":1099,"st":0,"tr":10,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS079","n":"PERILLA PARA ACTIVE SHIFTER","new":1,"p":1139,"st":0,"tr":15,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS094","n":"PADDLES ADD-ON KIT","new":1,"p":1219,"st":0,"tr":10,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS050","n":"UNIVERSAL HUB KIT","new":1,"p":1249,"st":0,"tr":10,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS12","n":"ABRAZADERA R9 TABLE CLAMP","new":0,"p":1249,"st":4,"tr":10,"eta":"22 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS07","n":"ADAPTADOR QUICK RELEASE 70MM","new":1,"p":1329,"st":0,"tr":15,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"MP003","n":"KIT DE ADAPTADORES DE PERFIL HMA","new":1,"p":1419,"st":0,"tr":10,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS062","n":"ABRAZADERA CLAMP PARA VOLANTE TRUCK","new":0,"p":1399,"st":0,"tr":10,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS31","n":"FRENO DE MANO HBP HANDBRAKE","new":0,"p":2499,"st":1,"tr":5,"eta":"22 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS061","n":"BARRA DE EXTENSIÓN PARA BASE","new":1,"p":2669,"st":0,"tr":10,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS039","n":"PALANCA DE CAMBIOS HGP SHIFTER","new":0,"p":3499,"st":0,"tr":20,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS065","n":"MULTIFUNCIONAL MULTI-FUNCTION STALKS","new":0,"p":5229,"st":0,"tr":20,"eta":"11 dic 2026"},{"s":"carreras","b":"MOZA","c":"Accesorios","k":"RS059","n":"SGP SHIFTER (palanca de cambios secuencial)","new":0,"p":null,"st":0,"tr":15,"eta":"22 dic 2026"},{"s":"carreras","b":"TRAK RACER","c":"Rigs / cockpits","k":"TRX-SIM-AUTO","n":"TRX V2 RACING SIMULATOR (cockpit completo)","new":0,"p":119000,"st":1,"tr":0,"eta":null},{"s":"vuelo","b":"MOZA","c":"Bases y controles de vuelo","k":"AS002","n":"MH16 FLIGHTSTICK","new":1,"p":2479,"st":0,"tr":2,"eta":"11 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Bases y controles de vuelo","k":"AS017","n":"AB6 FLIGHT SIMULATOR BASE – CONTROL PROFESIONAL PARA SIMULADOR DE VUELO","new":0,"p":10659,"st":1,"tr":6,"eta":"22 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Bases y controles de vuelo","k":"AS001","n":"AB9 FORCE FEEDBACK – BASE AVANZADA PARA SIMULADOR DE VUELO","new":0,"p":12859,"st":0,"tr":3,"eta":"22 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Simuladores (llegan por primera vez)","k":"AS003","n":"MÓDULO DE EJE Z","new":0,"p":null,"st":0,"tr":8,"eta":"22 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Simuladores (llegan por primera vez)","k":"AS008","n":"PANEL DE ACELERADOR MTP","new":0,"p":null,"st":0,"tr":4,"eta":"22 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Simuladores (llegan por primera vez)","k":"AS012","n":"YOKE MFY","new":0,"p":null,"st":0,"tr":6,"eta":"22 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Simuladores (llegan por primera vez)","k":"AS015","n":"MÓDULO DE ACELERADOR TQB","new":0,"p":null,"st":0,"tr":8,"eta":"22 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Simuladores (llegan por primera vez)","k":"AS016","n":"MÓDULO DE ACELERADOR TQA","new":0,"p":null,"st":0,"tr":8,"eta":"22 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Simuladores (llegan por primera vez)","k":"AS019","n":"PEDALES DE TIMÓN MRP","new":0,"p":null,"st":0,"tr":6,"eta":"22 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Simuladores (llegan por primera vez)","k":"AS033","n":"BASE DE YOKE AY90 FORCE FEEDBACK","new":0,"p":null,"st":0,"tr":4,"eta":"22 dic 2026"},{"s":"vuelo","b":"MOZA","c":"Simuladores (llegan por primera vez)","k":"MP001","n":"ACTUADOR DE MOVIMIENTO HMA150","new":0,"p":null,"st":0,"tr":3,"eta":"22 dic 2026"},{"s":"otros","b":"MOZA","c":"Simulador agrícola","k":"RS104","n":"CONSOLA DE TRACTOR FARMING CONTROL SYSTEM","new":0,"p":null,"st":0,"tr":3,"eta":"22 dic 2026"}];
+/* El catálogo y las reglas de envío viven en catalogo.js (PRODUCTS y TIENDA). */
 
 /* ============ UTILIDADES ============ */
 const $ = s => document.querySelector(s);
@@ -818,7 +888,7 @@ function openDetail(sku){
       <dt>Categoría</dt><dd>${esc(catName(p.c))}</dd>
       <dt>Disponibilidad</dt><dd>${esc(a.label)}</dd>
       ${p.tr>0&&p.st===0?`<dt>Piezas en camino</dt><dd class="mono">${p.tr}</dd>`:""}
-      <dt>Precio</dt><dd class="mono">${p.p!=null?mxn(p.p)+(CONFIG.ivaIncluido?" IVA incluido":" + IVA"):"Por anunciar"}</dd>
+      <dt>Precio</dt><dd class="mono">${p.p!=null?mxn(p.p)+(TIENDA.ivaIncluido?" IVA incluido":" + IVA"):"Por anunciar"}</dd>
     </dl>
     <p class="note">Descripción del fabricante: ${esc(p.n)}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -861,18 +931,114 @@ $("#cartBtn").addEventListener("click",openCart);
 $("#closeCart").addEventListener("click",closeCart);
 $("#scrim").addEventListener("click",closeCart);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
-$("#checkoutBtn").addEventListener("click",()=>{$("#coTotal").textContent=mxn(cartTotal());closeCart();$("#dlgCheckout").showModal()});
-$("#checkoutForm").addEventListener("submit",e=>{
+function shipping(sub,entrega){
+  if(entrega!=="domicilio"||!TIENDA.envioDomicilio) return 0;
+  return TIENDA.envioGratisDesde>0&&sub>=TIENDA.envioGratisDesde?0:TIENDA.envioDomicilio;
+}
+let folioActual="";
+function nuevoFolio(){return "DH"+Date.now().toString(36).toUpperCase().slice(-6)}
+function pmSel(){return (document.querySelector('input[name="pm"]:checked')||{}).value||"stripe"}
+function updateCheckout(){
+  const sub=cartTotal(), env=shipping(sub,$("#oShip").value), tot=sub+env, pm=pmSel();
+  $("#coSub").textContent=mxn(sub);
+  $("#coShip").textContent=$("#oShip").value==="tienda"?"Sin costo":env?mxn(env):(TIENDA.envioDomicilio?"Gratis":"Se cotiza aparte");
+  $("#coTotal").textContent=mxn(tot);
+  const slow=cartLines().some(l=>availability(l.p).key!=="hoy");
+  const notes={
+    stripe:CONFIG.pagos.stripe?"Te llevamos a la página segura de Stripe. Con OXXO recibes una ficha para pagar en tienda."+(slow?" Los productos en tránsito se cobran hoy como preventa y se envían al llegar.":""):"Modo demostración: el cobro con tarjeta se activa al publicar la página con tus claves de Stripe.",
+    paypal:CONFIG.pagos.paypalClientId?"Aparecerán los botones de PayPal y de tarjeta. Al aprobar, el cargo es inmediato."+(slow?" Los productos en tránsito se envían al llegar.":""):"Modo demostración: PayPal se activa al publicar la página con tus claves de PayPal.",
+    manual:"No se hace ningún cargo ahora. Te confirmamos existencias y te mandamos los datos de pago."
+  };
+  $("#payNote").textContent=notes[pm];
+  $("#payBtn").textContent=pm==="manual"?"Generar pedido":pm==="paypal"?"Continuar con PayPal":`Pagar ${mxn(tot)}`;
+  $("#payBtn").hidden=false; $("#payBtn").disabled=false; $("#paypalBox").hidden=true; $("#paypalBox").innerHTML="";
+}
+$("#checkoutBtn").addEventListener("click",()=>{folioActual=nuevoFolio();closeCart();updateCheckout();$("#dlgCheckout").showModal()});
+$("#checkoutForm").addEventListener("change",e=>{if(e.target.name==="pm"||e.target.id==="oShip")updateCheckout()});
+
+function pedidoDatos(){
+  return {folio:folioActual,items:cartLines().map(l=>({k:l.p.k,q:l.q})),entrega:$("#oShip").value,
+    nombre:$("#oName").value,telefono:$("#oPhone").value,email:$("#oMail").value,ciudad:$("#oCity").value,notas:$("#oNote").value};
+}
+function pedidoTexto(metodo){
+  const sub=cartTotal(), env=shipping(sub,$("#oShip").value);
+  const lines=cartLines().map(({p,q})=>`• ${q} × ${prettyName(p.n)} (${p.k}) — ${mxn(p.p*q)}`).join("\n");
+  return `Pedido ${folioActual} — davidhawk900\n\n${lines}\n\nProductos: ${mxn(sub)}${TIENDA.ivaIncluido?" (IVA incluido)":" + IVA"}\nEnvío: ${env?mxn(env):$("#oShip").value==="tienda"?"recoger en tienda":"por cotizar"}\nTotal: ${mxn(sub+env)}\nPago: ${metodo}\n\nNombre: ${$("#oName").value}\nTel: ${$("#oPhone").value}\nCorreo: ${$("#oMail").value}\nCiudad: ${$("#oCity").value}${$("#oNote").value?"\nNotas: "+$("#oNote").value:""}`;
+}
+async function api(ruta,datos){
+  const r=await fetch(`${CONFIG.pagos.api}/${ruta}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)});
+  let j={}; try{j=await r.json()}catch(e){}
+  if(!r.ok) throw new Error(j.error||"El servidor de pagos no respondió.");
+  return j;
+}
+function pagoExitoso(folio,metodo){
+  const orders=store.get("orders",[]); orders.push({folio,date:new Date().toISOString(),metodo}); store.set("orders",orders);
+  cart={}; saveCart(); store.set("pendiente",null);
+  showMessage(`Pago recibido · ${folio}`,`Gracias por tu compra. ${metodo==="stripe"?"Stripe":"PayPal"} te envió el recibo a tu correo. Te escribiremos para coordinar la entrega.`,
+    `Pedido ${folio}\nPagado con ${metodo==="stripe"?"Stripe":"PayPal"}.\n\nSi tienes dudas, escríbenos con este número de pedido.`);
+}
+function demoPago(metodo){
+  $("#dlgCheckout").close();
+  showMessage("Modo demostración",`El pago con ${metodo} se activa cuando la página está publicada en tu hosting con tus claves. Así se vería tu pedido:`,pedidoTexto(metodo));
+}
+let paypalSdk=null;
+function loadPayPal(){
+  if(window.paypal) return Promise.resolve();
+  if(paypalSdk) return paypalSdk;
+  paypalSdk=new Promise((ok,fail)=>{const sc=document.createElement("script");
+    sc.src=`https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(CONFIG.pagos.paypalClientId)}&currency=MXN&intent=capture&locale=es_MX&components=buttons&enable-funding=card`;
+    sc.onload=ok; sc.onerror=()=>{paypalSdk=null;fail(new Error("No se pudo cargar PayPal."))}; document.head.appendChild(sc)});
+  return paypalSdk;
+}
+$("#checkoutForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const f=e.target; if(!f.checkValidity()){f.reportValidity();return}
-  const folio="DH"+Date.now().toString(36).toUpperCase().slice(-6);
-  const lines=cartLines().map(({p,q})=>`• ${q} × ${prettyName(p.n)} (${p.k}) — ${mxn(p.p*q)}`).join("\n");
-  const txt=`Pedido ${folio} — davidhawk900\n\n${lines}\n\nTotal productos: ${mxn(cartTotal())}${CONFIG.ivaIncluido?" (IVA incluido)":" + IVA"}\nEntrega: ${$("#oShip").value}\n\nNombre: ${$("#oName").value}\nTel: ${$("#oPhone").value}\nCiudad: ${$("#oCity").value}${$("#oNote").value?"\nNotas: "+$("#oNote").value:""}`;
-  $("#dlgCheckout").close();
-  const orders=store.get("orders",[]); orders.push({folio,date:new Date().toISOString(),total:cartTotal()}); store.set("orders",orders);
-  showMessage(`Pedido ${folio}`,"Tu pedido está listo. Envíanoslo para confirmar existencias, envío y datos de pago. Aún no se ha hecho ningún cargo.",txt);
-  cart={}; saveCart();
+  const pm=pmSel(), btn=$("#payBtn");
+  if(pm==="manual"){
+    const txt=pedidoTexto("transferencia o pago en tienda");
+    const orders=store.get("orders",[]); orders.push({folio:folioActual,date:new Date().toISOString(),metodo:"manual",total:cartTotal()}); store.set("orders",orders);
+    $("#dlgCheckout").close();
+    showMessage(`Pedido ${folioActual}`,"Tu pedido está listo. Envíanoslo para confirmar existencias, envío y datos de pago. Aún no se ha hecho ningún cargo.",txt);
+    cart={}; saveCart(); return;
+  }
+  if(pm==="stripe"){
+    if(!CONFIG.pagos.stripe) return demoPago("tarjeta (Stripe)");
+    btn.disabled=true; btn.textContent="Conectando con Stripe…";
+    try{
+      store.set("pendiente",{folio:folioActual,metodo:"stripe"});
+      const {url}=await api("stripe-checkout",pedidoDatos());
+      location.href=url;
+    }catch(err){toast(err.message);updateCheckout()}
+    return;
+  }
+  if(pm==="paypal"){
+    if(!CONFIG.pagos.paypalClientId) return demoPago("PayPal");
+    btn.disabled=true; btn.textContent="Cargando PayPal…";
+    try{
+      await loadPayPal();
+      btn.hidden=true; const box=$("#paypalBox"); box.hidden=false; box.innerHTML="";
+      const datos=pedidoDatos();
+      await window.paypal.Buttons({
+        style:{layout:"vertical",shape:"rect",label:"pay"},
+        createOrder:async()=>(await api("paypal",{accion:"crear",...datos})).id,
+        onApprove:async d=>{
+          try{const r=await api("paypal",{accion:"capturar",id:d.orderID});$("#dlgCheckout").close();pagoExitoso(datos.folio,"paypal")}
+          catch(err){toast(err.message)}
+        },
+        onCancel:()=>toast("Pago cancelado. Tu carrito sigue guardado."),
+        onError:err=>{console.error(err);toast("PayPal tuvo un problema. Intenta otra vez o elige otro método.")}
+      }).render("#paypalBox");
+    }catch(err){toast(err.message);updateCheckout()}
+  }
 });
+/* Regreso desde Stripe */
+(function(){
+  const qs=new URLSearchParams(location.search), st=qs.get("pago");
+  if(!st) return;
+  history.replaceState(null,"",location.pathname+location.hash);
+  if(st==="exito") setTimeout(()=>pagoExitoso(qs.get("folio")||(store.get("pendiente",{})||{}).folio||"",qs.get("metodo")||"stripe"),300);
+  if(st==="cancelado") setTimeout(()=>toast("Pago cancelado. Tu carrito sigue guardado."),300);
+})();
 
 function showMessage(title,intro,text){
   $("#msgTitle").textContent=title; $("#msgIntro").textContent=intro; $("#msgText").textContent=text;
@@ -1208,6 +1374,8 @@ $("#themeBtn").addEventListener("click",()=>{
 $("#menuBtn").addEventListener("click",()=>{const n=$("#mainNav");const o=n.classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",o)});
 $$("#mainNav a").forEach(a=>a.addEventListener("click",()=>{$("#mainNav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false")}));
 $$("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
+const pl=Object.entries({apple:"Apple Podcasts",spotify:"Spotify",youtube:"YouTube"}).filter(([k])=>CONFIG.podcast[k]);
+$("#podLinks").innerHTML=pl.length?pl.map(([k,l],i)=>`<a class="btn ${i?"btn-ghost":"btn-primary"}" href="${esc(CONFIG.podcast[k])}" target="_blank" rel="noopener">Escuchar en ${l}</a>`).join(""):`<span class="note">Próximamente en Apple Podcasts, Spotify y YouTube.</span>`;
 $("#contactLine").textContent=CONFIG.whatsapp?`WhatsApp +${CONFIG.whatsapp} · ${CONFIG.email}`:CONFIG.email;
 $("#yr").textContent=new Date().getFullYear();
 $("#statProducts").textContent=PRODUCTS.length;
