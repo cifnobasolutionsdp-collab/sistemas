@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titulo %}CAT de publicidad{% endblock %}
+{% block contenido %}
+<h2 class="titulo">CAT de publicidad (percentil 66)</h2>
+<p class="descripcion">
+  Desde el 16/11/2027 la cifra que se anuncia es el percentil 66 del CAT de los contratos del último semestre
+  (100 o más contratos) o de una proyección de los créditos que se espera otorgar en los siguientes seis meses
+  (menos de 100). Para fechas anteriores se muestra el CAT PROMEDIO del régimen previo.
+</p>
+
+{% if error %}<div class="aviso error">{{ error }}</div>{% endif %}
+
+<form method="post" action="/transparencia/cat-publicidad" enctype="multipart/form-data" class="formulario ancho no-imprimir">
+  <div class="campo">
+    <label>CAT de cada contrato (%), uno por renglón; opcionalmente <code>cat,monto</code> para el promedio ponderado</label>
+    <textarea name="cats" rows="8" placeholder="45.2,30000&#10;52.8,15000&#10;...">{{ form.cats or '' }}</textarea>
+  </div>
+  <div class="campo">
+    <label>…o archivo CSV con las mismas columnas</label>
+    <input type="file" name="archivo" accept=".csv,.txt">
+  </div>
+  <div class="rejilla-form">
+    <label>Fecha de cálculo <input type="date" name="fecha_calculo" value="{{ form.fecha_calculo }}"></label>
+    <label>Origen de los datos
+      <select name="origen">
+        <option value="otorgados" {% if form.origen == 'otorgados' %}selected{% endif %}>Contratos otorgados (últimos 6 meses)</option>
+        <option value="proyeccion" {% if form.origen == 'proyeccion' %}selected{% endif %}>Proyección (siguientes 6 meses)</option>
+      </select></label>
+    <label>Método del percentil
+      <select name="metodo">
+        <option value="rango_cercano" {% if form.metodo == 'rango_cercano' %}selected{% endif %}>Rango más cercano</option>
+        <option value="interpolacion" {% if form.metodo == 'interpolacion' %}selected{% endif %}>Interpolación lineal</option>
+      </select></label>
+    <label>Vigencia de la oferta: desde <input type="date" name="vigencia_desde" value="{{ form.vigencia_desde or '' }}"></label>
+    <label>hasta <input type="date" name="vigencia_hasta" value="{{ form.vigencia_hasta or '' }}"></label>
+    <label class="casilla"><input type="checkbox" name="garantia" value="1" {% if form.garantia %}checked{% endif %}> El producto exige garantía en efectivo</label>
+  </div>
+  <button class="boton" type="submit">Calcular</button>
+</form>
+
+{% if resultado %}
+<div class="aviso info"><strong>Régimen a la fecha de cálculo:</strong> {{ resultado.regimen.nombre }}.</div>
+{% for o in resultado.observaciones %}<div class="aviso error">{{ o }}</div>{% endfor %}
+
+<div class="tarjetas">
+  <div class="tarjeta destacada"><div class="etiqueta">CAT de publicidad (P66)</div><div class="valor grande">{{ '%.1f' % resultado.cat_publicidad }}%</div></div>
+  <div class="tarjeta"><div class="etiqueta">Contratos / registros</div><div class="valor">{{ resultado.n | num }}</div><div class="nota">{{ 'Proyección' if resultado.origen == 'proyeccion' else 'Otorgados' }}</div></div>
+  <div class="tarjeta"><div class="etiqueta">CAT promedio simple</div><div class="valor">{{ '%.1f' % resultado.promedio_simple }}%</div></div>
+  {% if resultado.promedio_ponderado is not none %}<div class="tarjeta"><div class="etiqueta">CAT promedio ponderado</div><div class="valor">{{ '%.1f' % resultado.promedio_ponderado }}%</div></div>{% endif %}
+  <div class="tarjeta"><div class="etiqueta">Mínimo / máximo</div><div class="valor">{{ '%.1f' % resultado.minimo }}% / {{ '%.1f' % resultado.maximo }}%</div></div>
+</div>
+
+<h3>Leyenda para publicidad vigente</h3>
+<div class="leyenda-cat">{{ resultado.leyenda_vigente }}</div>
+{% if resultado.regimen.clave != 'c14_2026' %}
+  <h3>Leyenda a partir del 16/11/2027</h3>
+  <div class="leyenda-cat secundaria">{{ resultado.leyenda_nueva }}</div>
+{% endif %}
+
+<h3>Distribución del CAT</h3>
+<div class="histograma">
+  {% for b in resultado.histograma %}<div class="bin {% if b.desde <= resultado.percentil_66 %}verde{% endif %}" style="height: {{ b.altura }}%" title="desde {{ '%.1f' % b.desde }}%: {{ b.conteo }}"></div>{% endfor %}
+</div>
+<div class="leyenda-hist"><span>{{ '%.1f' % resultado.minimo }}%</span><span>P66 = {{ '%.2f' % resultado.percentil_66 }}%</span><span>{{ '%.1f' % resultado.maximo }}%</span></div>
+{% endif %}
+{% endblock %}

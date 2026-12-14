@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Disposiciones de transparencia{% endblock %}
+{% block contenido %}
+<h2 class="titulo">Disposiciones de cálculo, transparencia y publicación del CAT</h2>
+<p class="descripcion">{{ entidad.nombre }} · {{ entidad.ley }} · {{ entidad.supervisor }}</p>
+
+<form class="filtros" method="get" action="/transparencia/disposiciones">
+  <div><label>Tipo de entidad</label>
+    <select name="entidad">{% for clave, e in entidades.items() %}<option value="{{ clave }}" {% if clave == entidad_clave %}selected{% endif %}>{{ e.corto }}</option>{% endfor %}</select></div>
+  <div><label>Fecha de referencia</label><input type="date" name="fecha" value="{{ fecha.isoformat() }}"></div>
+  <button class="boton" type="submit">Consultar</button>
+  <button class="boton secundario" type="button" onclick="window.print()">Imprimir</button>
+</form>
+
+<div class="aviso info"><strong>{{ regimen.nombre }}.</strong> {{ regimen.descripcion }}</div>
+<div class="aviso error">
+  Lista de verificación de referencia. Antes de usarla como evidencia de cumplimiento, contrástela con el texto vigente
+  de la Circular 21/2009 compilada (Banxico), la Circular 14/2026 publicada en el DOF y las disposiciones de la CONDUSEF
+  aplicables a su tipo de entidad.
+</div>
+
+<table class="datos">
+  <tr><th>Grupo</th><th>Requisito</th><th>Detalle</th><th>Fuente</th><th>Estatus</th></tr>
+  {% for r in requisitos %}
+  <tr {% if not r.aplica %}style="opacity:.55"{% endif %}>
+    <td>{{ r.grupo }}</td>
+    <td><strong>{{ r.requisito }}</strong></td>
+    <td>{{ r.detalle }}</td>
+    <td><small>{{ r.fuente }}</small></td>
+    <td>
+      {% if not r.aplica %}<span class="pastilla medio">Sustituido</span>
+      {% elif r.nuevo and not r.vigente %}<span class="pastilla medio">Desde 16/11/2027</span>
+      {% elif r.nuevo %}<span class="pastilla ok">Vigente (nuevo)</span>
+      {% else %}<span class="pastilla ok">Vigente</span>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

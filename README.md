@@ -56,6 +56,26 @@ Todas incluyen **Saldo Vigente y Saldo Vencido**:
 - **Reportes personalizados**: dimensión, periodo, orden y número de
   renglones a elección, con **exportación a CSV**.
 
+### 5. Transparencia (CAT)
+- **Simulador del CAT** (`/transparencia/cat`): Circular 21/2009 de Banxico y su
+  modificación por la **Circular 14/2026** (DOF 13-nov-2026, en vigor el
+  **16-nov-2027**). El régimen se elige por la fecha de cálculo. Incluye
+  intereses (tasa fija o referencia + sobretasa), comisiones de apertura,
+  contratación, administración (aun financiadas), seguros obligatorios y el
+  **costo de la garantía en efectivo** (TIIE de Fondeo − rendimiento pagado).
+  Resultado: CAT con un decimal y sin IVA, leyendas obligatorias, carátula,
+  tabla de amortización con IVA y exportación a CSV.
+- **CAT de publicidad** (`/transparencia/cat-publicidad`): percentil 66 de los
+  contratos del último semestre (o proyección si son menos de 100), CAT
+  promedio del régimen previo y leyendas para anuncios con vigencia.
+- **Disposiciones Banxico / CONDUSEF** (`/transparencia/disposiciones`): lista
+  de verificación de cálculo, publicación y transparencia por tipo de entidad
+  (SOCAP, SOFOM E.R., SOFOM E.N.R.).
+
+> Los criterios que la versión oficial pudiera precisar de otro modo (método
+> del percentil, base de días de la TIIE de Fondeo) son parámetros del
+> simulador. Contraste siempre con el texto vigente publicado en el DOF.
+
 ## Tecnología
 
 - Python 3.10+ · FastAPI · SQLAlchemy 2 · Jinja2
