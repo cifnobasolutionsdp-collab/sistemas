@@ -132,17 +132,32 @@ def requisitos(entidad: str, fecha: date) -> list[dict]:
             "No cobrar comisiones que no estén en el contrato ni por conceptos no permitidos (p. ej., dos "
             "comisiones por un mismo hecho generador).", _LTOSF)
 
+    g = "5. Créditos revolventes"
+    agregar(g, "Supuestos de cálculo",
+            "Suponer que se dispone del monto total de la línea al inicio y que el saldo es constante durante 36 "
+            "meses de 30 días, liquidándose al cierre del tercer año, sin importar el plazo real ni la renovación "
+            "automática.", _BANXICO_14)
+    agregar(g, "Comisiones y seguros en revolventes",
+            "Incluir anualidad, comisiones periódicas y seguros obligatorios para contratar o mantener la línea; "
+            "excluir cargos por pago tardío, sobregiro o incumplimiento.", _BANXICO_14, nuevo=True)
+    agregar(g, "Publicidad de tarjetas",
+            "Además del CAT de publicidad, la publicidad de tarjetas de crédito debe incluir la tasa de interés "
+            "ordinaria anual.", _BANXICO_14, nuevo=True)
+    agregar(g, "CAT en estados de cuenta de tarjetas",
+            "Mostrar el CAT conforme a la segmentación por clase de tarjeta y rango de línea que publique Banxico.",
+            _BANXICO_14, nuevo=True)
+
     if entidad == "socap":
-        agregar("5. Específico SOCAP", "Operación sólo con socios",
+        agregar("6. Específico SOCAP", "Operación sólo con socios",
                 "El crédito se otorga a socios; el ahorro o la parte social exigidos como garantía deben "
                 "valuarse en el CAT como garantía en efectivo a partir del 16-nov-2027.", "LRASCAP · " + _BANXICO_14,
                 nuevo=True)
     elif entidad == "sofom_enr":
-        agregar("5. Específico SOFOM E.N.R.", "Dictamen y supervisión de CONDUSEF",
+        agregar("6. Específico SOFOM E.N.R.", "Dictamen y supervisión de CONDUSEF",
                 "Mantener el registro vigente ante CONDUSEF y atender la supervisión de transparencia, RECA, "
                 "UNE y publicidad.", _CONDUSEF)
     else:
-        agregar("5. Específico SOFOM E.R.", "Supervisión de CNBV",
+        agregar("6. Específico SOFOM E.R.", "Supervisión de CNBV",
                 "Además de CONDUSEF, la CNBV supervisa como entidad regulada; aplican sus disposiciones prudenciales.",
                 "LGOAAC")
     return r

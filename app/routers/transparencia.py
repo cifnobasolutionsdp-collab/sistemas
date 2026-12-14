@@ -13,8 +13,12 @@ from ..transparencia.cat import (
     FECHA_REFORMA,
     PERIODICIDADES,
     ErrorCAT,
+    PLAZO_REVOLVENTE_MESES,
+    TIIE_FONDEO_DEFECTO,
     ParametrosCredito,
+    ParametrosRevolvente,
     calcular_cat,
+    calcular_cat_revolvente,
     cat_publicidad,
     leer_cats,
     regimen,
@@ -49,7 +53,7 @@ VALORES_INICIALES = {
     "seguro_opcional_periodico": "0",
     "garantia_pct": "10",
     "garantia_monto": "0",
-    "tiie_fondeo": "6.26",
+    "tiie_fondeo": str(TIIE_FONDEO_DEFECTO),
     "rendimiento_garantia": "2",
     "base_dias_tiie": "360",
     "fecha_inicio": "",
@@ -162,6 +166,108 @@ def _csv_tabla(resultado: dict, datos: dict) -> Response:
         content="﻿" + salida.getvalue(),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="simulacion_cat.csv"'},
+    )
+
+
+VALORES_REVOLVENTE = {
+    "entidad": "sofom_enr",
+    "producto": "Línea de crédito revolvente",
+    "linea": "30000",
+    "tipo_tasa": "fija",
+    "tasa_anual": "45",
+    "tasa_referencia": "",
+    "sobretasa": "",
+    "tasa_moratoria": "67.5",
+    "base_dias": "360",
+    "plazo_meses": str(PLAZO_REVOLVENTE_MESES),
+    "iva": "16",
+    "iva_intereses": "1",
+    "comisiones_iniciales": "0",
+    "anualidad": "800",
+    "comision_mensual": "0",
+    "seguro_mensual": "30",
+    "seguro_opcional_mensual": "0",
+    "pago_minimo_pct": "5",
+    "garantia_pct": "0",
+    "garantia_monto": "0",
+    "tiie_fondeo": str(TIIE_FONDEO_DEFECTO),
+    "rendimiento_garantia": "0",
+    "base_dias_tiie": "360",
+    "fecha_inicio": "",
+    "fecha_calculo": "",
+}
+
+
+def _parametros_revolvente(d: dict) -> ParametrosRevolvente:
+    hoy = date.today()
+    try:
+        return ParametrosRevolvente(
+            linea=_num(d.get("linea")),
+            tasa_anual=_num(d.get("tasa_anual")),
+            tipo_tasa=d.get("tipo_tasa", "fija"),
+            tasa_referencia=_num(d.get("tasa_referencia")),
+            sobretasa=_num(d.get("sobretasa")),
+            tasa_moratoria=_num(d.get("tasa_moratoria")),
+            base_dias=int(_num(d.get("base_dias"), 360)),
+            plazo_meses=int(_num(d.get("plazo_meses"), PLAZO_REVOLVENTE_MESES)),
+            iva=_num(d.get("iva"), 16),
+            iva_intereses=bool(d.get("iva_intereses")),
+            comisiones_iniciales=_num(d.get("comisiones_iniciales")),
+            anualidad=_num(d.get("anualidad")),
+            comision_mensual=_num(d.get("comision_mensual")),
+            seguro_mensual=_num(d.get("seguro_mensual")),
+            seguro_opcional_mensual=_num(d.get("seguro_opcional_mensual")),
+            pago_minimo_pct=_num(d.get("pago_minimo_pct")),
+            garantia_pct=_num(d.get("garantia_pct")),
+            garantia_monto=_num(d.get("garantia_monto")),
+            tiie_fondeo=_num(d.get("tiie_fondeo"), TIIE_FONDEO_DEFECTO),
+            rendimiento_garantia=_num(d.get("rendimiento_garantia")),
+            base_dias_tiie=int(_num(d.get("base_dias_tiie"), 360)),
+            fecha_inicio=_fecha(d.get("fecha_inicio"), hoy),
+            fecha_calculo=_fecha(d.get("fecha_calculo"), hoy),
+        )
+    except (TypeError, ValueError) as exc:
+        raise ErrorCAT(f"Revise los datos capturados: {exc}") from exc
+
+
+@router.get("/cat-revolvente")
+def simulador_revolvente(request: Request):
+    consulta = dict(request.query_params)
+    datos = {**VALORES_REVOLVENTE, **consulta}
+    if consulta:
+        datos["iva_intereses"] = consulta.get("iva_intereses", "")
+    hoy = date.today().isoformat()
+    datos["fecha_inicio"] = datos.get("fecha_inicio") or hoy
+    datos["fecha_calculo"] = datos.get("fecha_calculo") or hoy
+    if datos.get("entidad") not in ENTIDADES:
+        datos["entidad"] = "sofom_enr"
+    resultado, error = None, None
+    if consulta.get("calcular"):
+        try:
+            resultado = calcular_cat_revolvente(_parametros_revolvente(datos))
+        except ErrorCAT as exc:
+            error = str(exc)
+        if resultado and consulta.get("formato") == "csv":
+            salida = io.StringIO()
+            w = csv.writer(salida)
+            w.writerow(["Producto", datos.get("producto", "")])
+            w.writerow(["Régimen", resultado["regimen"]["nombre"]])
+            w.writerow(["CAT (%) sin IVA", f"{resultado['cat']:.1f}"])
+            w.writerow(["Leyenda", resultado["leyenda_cat"]])
+            w.writerow([])
+            cols = ["numero", "fecha", "saldo", "capital", "interes", "iva_interes", "comision", "anualidad",
+                    "iva_comision", "seguro", "seguro_opcional", "costo_garantia", "pago_cat", "pago_total"]
+            w.writerow(cols)
+            for f in resultado["filas"]:
+                w.writerow([f[c].isoformat() if c == "fecha" else f[c] for c in cols])
+            return Response(content="\ufeff" + salida.getvalue(), media_type="text/csv; charset=utf-8",
+                            headers={"Content-Disposition": 'attachment; filename="simulacion_cat_revolvente.csv"'})
+    return templates.TemplateResponse(
+        request,
+        "transparencia_revolvente.html",
+        {"datos": datos, "resultado": resultado, "error": error, "entidades": ENTIDADES,
+         "entidad": ENTIDADES[datos["entidad"]], "fecha_reforma": FECHA_REFORMA,
+         "plazo_regulatorio": PLAZO_REVOLVENTE_MESES, "consulta": request.url.query},
     )
 
 

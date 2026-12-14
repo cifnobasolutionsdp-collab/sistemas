@@ -503,3 +503,172 @@ def _histograma(valores: list[float], bins: int = 20) -> list[dict]:
         conteo[min(int((v - minimo) / ancho), bins - 1)] += 1
     tope = max(conteo) or 1
     return [{"desde": minimo + ancho * b, "conteo": c, "altura": c / tope * 100} for b, c in enumerate(conteo)]
+
+
+# --------------------------------------------------------------------------- #
+# Créditos revolventes (tarjetas de crédito y líneas revolventes)
+# --------------------------------------------------------------------------- #
+TIIE_FONDEO_DEFECTO = 6.25
+PLAZO_REVOLVENTE_MESES = 36  # 36 meses de 30 días (Circular 21/2009 vigente, Circular 14/2026)
+
+
+@dataclass
+class ParametrosRevolvente:
+    """Supuestos del CAT para créditos revolventes.
+
+    * El acreditado dispone del monto total de la línea al inicio.
+    * La línea (saldo) es constante durante 36 meses de 30 días cada uno y se
+      liquida al cierre del tercer año, sin importar el plazo real ni la
+      renovación automática.
+    * Paga cada mes los intereses ordinarios, comisiones y seguros obligatorios
+      (cumple oportunamente: sin cargos por pago tardío, sobregiro ni
+      incumplimiento).
+    * La anualidad se cobra al inicio de cada año del horizonte.
+    """
+    linea: float
+    tasa_anual: float = 45.0
+    tipo_tasa: str = "fija"
+    tasa_referencia: float = 0.0
+    sobretasa: float = 0.0
+    tasa_moratoria: float = 0.0
+    base_dias: int = 360
+    plazo_meses: int = PLAZO_REVOLVENTE_MESES
+    iva: float = 16.0
+    iva_intereses: bool = True
+    comisiones_iniciales: float = 0.0  # apertura, contratación, emisión de plástico…
+    anualidad: float = 0.0
+    comision_mensual: float = 0.0  # administración, manejo de cuenta…
+    seguro_mensual: float = 0.0  # obligatorio
+    seguro_opcional_mensual: float = 0.0
+    pago_minimo_pct: float = 0.0  # informativo (carátula / estado de cuenta)
+    garantia_pct: float = 0.0
+    garantia_monto: float = 0.0
+    tiie_fondeo: float = TIIE_FONDEO_DEFECTO
+    rendimiento_garantia: float = 0.0
+    base_dias_tiie: int = 360
+    fecha_inicio: date = field(default_factory=date.today)
+    fecha_calculo: date = field(default_factory=date.today)
+
+    @property
+    def tasa_aplicable(self) -> float:
+        if self.tipo_tasa == "variable":
+            return self.tasa_referencia + self.sobretasa
+        return self.tasa_anual
+
+    @property
+    def garantia(self) -> float:
+        return round(self.linea * self.garantia_pct / 100 + self.garantia_monto, 2)
+
+    def validar(self) -> None:
+        if self.linea <= 0:
+            raise ErrorCAT("El monto de la línea de crédito debe ser mayor a cero.")
+        if self.plazo_meses < 1 or self.plazo_meses > 600:
+            raise ErrorCAT("El horizonte de cálculo debe estar entre 1 y 600 meses.")
+        if self.base_dias not in (360, 365) or self.base_dias_tiie not in (360, 365):
+            raise ErrorCAT("La base de días debe ser 360 o 365.")
+        if self.tasa_aplicable < 0:
+            raise ErrorCAT("La tasa de interés no puede ser negativa.")
+        valores = [self.tasa_moratoria, self.iva, self.comisiones_iniciales, self.anualidad, self.comision_mensual,
+                   self.seguro_mensual, self.seguro_opcional_mensual, self.pago_minimo_pct, self.garantia_pct,
+                   self.garantia_monto, self.tiie_fondeo, self.rendimiento_garantia]
+        if any(v < 0 for v in valores):
+            raise ErrorCAT("Comisiones, seguros, garantías y tasas no pueden ser negativos.")
+        if self.comisiones_iniciales + self.anualidad >= self.linea:
+            raise ErrorCAT("Las comisiones iniciales y la anualidad no pueden igualar o superar la línea de crédito.")
+
+
+def calcular_cat_revolvente(p: ParametrosRevolvente) -> dict:
+    """CAT de un crédito revolvente bajo los supuestos de ``ParametrosRevolvente``."""
+    p.validar()
+    reg = regimen(p.fecha_calculo)
+    tasa = p.tasa_aplicable
+    interes = round(p.linea * tasa / 100 * 30 / p.base_dias, 2)
+    iva = p.iva / 100
+    garantia = p.garantia
+    costo_garantia = round(garantia * max(p.tiie_fondeo - p.rendimiento_garantia, 0) / 100 * 30 / p.base_dias_tiie, 2)
+    hay_garantia = costo_garantia > 0
+
+    filas = []
+    for k in range(1, p.plazo_meses + 1):
+        anualidad = p.anualidad if k % 12 == 0 and k < p.plazo_meses else 0.0  # inicio de los años 2, 3…
+        capital = p.linea if k == p.plazo_meses else 0.0
+        comisiones = p.comision_mensual + anualidad
+        iva_interes = round(interes * iva, 2) if p.iva_intereses else 0.0
+        iva_comision = round(comisiones * iva, 2)
+        pago_cat = round(capital + interes + comisiones + p.seguro_mensual, 2)
+        filas.append({
+            "numero": k,
+            "fecha": fecha_pago(p.fecha_inicio, "mensual", k),
+            "tiempo_anios": k / 12,
+            "saldo": p.linea,
+            "capital": capital,
+            "interes": interes,
+            "iva_interes": iva_interes,
+            "comision": p.comision_mensual,
+            "anualidad": anualidad,
+            "iva_comision": iva_comision,
+            "seguro": p.seguro_mensual,
+            "seguro_opcional": p.seguro_opcional_mensual,
+            "costo_garantia": costo_garantia,
+            "pago_cat": pago_cat,
+            "pago_total": round(pago_cat + iva_interes + iva_comision + p.seguro_opcional_mensual, 2),
+        })
+
+    inicial = p.linea - p.comisiones_iniciales - p.anualidad
+
+    def flujos(con_garantia: bool) -> list[tuple[float, float]]:
+        f = [(0.0, inicial)]
+        for x in filas:
+            f.append((x["tiempo_anios"], -(x["pago_cat"] + (x["costo_garantia"] if con_garantia else 0.0))))
+        return f
+
+    i_con, i_sin = resolver_cat(flujos(True)), resolver_cat(flujos(False))
+    i_oficial = i_con if reg["incluye_garantia"] else i_sin
+    cat = redondear_cat(i_oficial)
+    leyenda = f"CAT {cat:.1f}% sin IVA. Para fines informativos y de comparación."
+    if reg["incluye_garantia"] and hay_garantia:
+        leyenda = f"CAT {cat:.1f}% sin IVA. {LEYENDA_GARANTIA}. Para fines informativos y de comparación."
+
+    totales = {k: round(sum(f[k] for f in filas), 2)
+               for k in ("interes", "iva_interes", "comision", "anualidad", "iva_comision", "seguro",
+                         "seguro_opcional", "costo_garantia", "pago_cat", "pago_total")}
+    iva_iniciales = round((p.comisiones_iniciales + p.anualidad) * iva, 2)
+    advertencias = []
+    if p.tipo_tasa == "variable":
+        advertencias.append("Tasa variable: se usa el valor de la tasa de referencia vigente a la fecha de cálculo.")
+    if p.seguro_opcional_mensual > 0:
+        advertencias.append("Los seguros opcionales no forman parte del CAT.")
+    if not reg["incluye_garantia"] and hay_garantia:
+        advertencias.append(
+            "A partir del 16-nov-2027 el CAT deberá incluir el costo de la garantía en efectivo "
+            f"(CAT reformado: {redondear_cat(i_con):.1f}%)."
+        )
+    if p.plazo_meses != PLAZO_REVOLVENTE_MESES:
+        advertencias.append(
+            f"El horizonte regulatorio es de {PLAZO_REVOLVENTE_MESES} meses; se calculó con {p.plazo_meses} "
+            "sólo como análisis de sensibilidad."
+        )
+
+    return {
+        "regimen": reg,
+        "cat": cat,
+        "cat_exacto": i_oficial * 100,
+        "cat_con_garantia": redondear_cat(i_con),
+        "cat_sin_garantia": redondear_cat(i_sin),
+        "hay_garantia": hay_garantia,
+        "garantia": garantia,
+        "leyenda_cat": leyenda,
+        "tasa_aplicable": tasa,
+        "tasa_efectiva": ((1 + tasa / 100 * 30 / p.base_dias) ** 12 - 1) * 100,
+        "tasa_moratoria": p.tasa_moratoria,
+        "interes_mensual": interes,
+        "pago_mensual": filas[0]["pago_total"],
+        "pago_minimo": round(p.linea * p.pago_minimo_pct / 100, 2),
+        "monto_neto_inicial": round(inicial, 2),
+        "iva_iniciales": iva_iniciales,
+        "monto_total_pagar": round(totales["pago_total"] + p.linea + p.comisiones_iniciales + p.anualidad
+                                   + iva_iniciales, 2),
+        "totales": totales,
+        "filas": filas,
+        "advertencias": advertencias,
+    }

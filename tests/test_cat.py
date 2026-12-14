@@ -159,7 +159,7 @@ def test_rutas_transparencia(cliente, ruta):
 
 
 def test_simulador_web_y_csv(cliente):
-    q = "calcular=1&monto=50000&plazo_pagos=24&periodicidad=mensual&tasa_anual=36&garantia_pct=10&tiie_fondeo=6.26&fecha_calculo=2027-12-01"
+    q = "calcular=1&monto=50000&plazo_pagos=24&periodicidad=mensual&tasa_anual=36&garantia_pct=10&tiie_fondeo=6.25&fecha_calculo=2027-12-01"
     r = cliente.get(f"/transparencia/cat?{q}")
     assert r.status_code == 200 and "CAT sin IVA" in r.text and LEYENDA_GARANTIA in r.text
     csv = cliente.get(f"/transparencia/cat?{q}&formato=csv")
@@ -174,3 +174,71 @@ def test_publicidad_web(cliente):
     r = cliente.post("/transparencia/cat-publicidad", data={"cats": cats, "fecha_calculo": "2027-12-01",
                                                           "origen": "otorgados", "metodo": "rango_cercano"})
     assert r.status_code == 200 and "CAT de publicidad" in r.text
+
+
+# --------------------------------------------------------------------------- #
+# Créditos revolventes
+# --------------------------------------------------------------------------- #
+from app.transparencia.cat import (  # noqa: E402
+    PLAZO_REVOLVENTE_MESES,
+    TIIE_FONDEO_DEFECTO,
+    ParametrosRevolvente,
+    calcular_cat_revolvente,
+)
+
+
+def test_tiie_fondeo_por_omision():
+    assert TIIE_FONDEO_DEFECTO == 6.25
+    assert ParametrosRevolvente(linea=1000).tiie_fondeo == 6.25
+
+
+def test_revolvente_sin_costos_igual_a_tasa_efectiva_mensual():
+    r = calcular_cat_revolvente(ParametrosRevolvente(linea=30_000, tasa_anual=45))
+    assert r["cat_exacto"] == pytest.approx(((1 + 0.45 / 12) ** 12 - 1) * 100, abs=1e-6)
+    assert len(r["filas"]) == PLAZO_REVOLVENTE_MESES == 36
+    assert r["filas"][-1]["capital"] == 30_000
+    assert all(f["saldo"] == 30_000 for f in r["filas"])
+
+
+def test_revolvente_anualidad_al_inicio_de_cada_anio():
+    r = calcular_cat_revolvente(ParametrosRevolvente(linea=30_000, tasa_anual=45, anualidad=800))
+    meses_con_anualidad = [f["numero"] for f in r["filas"] if f["anualidad"]]
+    assert meses_con_anualidad == [12, 24]  # la primera se cobra en t = 0
+    assert r["monto_neto_inicial"] == 29_200
+    base = calcular_cat_revolvente(ParametrosRevolvente(linea=30_000, tasa_anual=45))
+    assert r["cat_exacto"] > base["cat_exacto"]
+
+
+def test_revolvente_garantia_con_tiie_625():
+    p = dict(linea=20_000, tasa_anual=40, garantia_pct=100, rendimiento_garantia=1)
+    previo = calcular_cat_revolvente(ParametrosRevolvente(**p, fecha_calculo=ANTES))
+    nuevo = calcular_cat_revolvente(ParametrosRevolvente(**p, fecha_calculo=DESPUES))
+    # 20,000 × (6.25 % − 1 %) × 30/360 = 87.50 mensuales
+    assert nuevo["filas"][0]["costo_garantia"] == pytest.approx(87.50)
+    assert nuevo["cat"] > previo["cat"]
+    assert LEYENDA_GARANTIA in nuevo["leyenda_cat"]
+    assert any("16-nov-2027" in a for a in previo["advertencias"])
+
+
+def test_revolvente_iva_y_seguro_opcional_fuera_del_cat():
+    a = calcular_cat_revolvente(ParametrosRevolvente(linea=10_000, tasa_anual=50, iva=0))
+    b = calcular_cat_revolvente(ParametrosRevolvente(linea=10_000, tasa_anual=50, iva=16, seguro_opcional_mensual=40))
+    assert a["cat_exacto"] == pytest.approx(b["cat_exacto"])
+
+
+def test_revolvente_validaciones():
+    with pytest.raises(ErrorCAT):
+        calcular_cat_revolvente(ParametrosRevolvente(linea=0))
+    with pytest.raises(ErrorCAT):
+        calcular_cat_revolvente(ParametrosRevolvente(linea=1000, anualidad=1000))
+
+
+def test_revolvente_web_y_csv(cliente):
+    assert cliente.get("/transparencia/cat-revolvente").status_code == 200
+    q = "calcular=1&linea=30000&tasa_anual=45&anualidad=800&garantia_pct=50&fecha_calculo=2027-12-01"
+    r = cliente.get(f"/transparencia/cat-revolvente?{q}")
+    assert r.status_code == 200 and "CAT sin IVA" in r.text and LEYENDA_GARANTIA in r.text
+    assert 'value="6.25"' in cliente.get("/transparencia/cat-revolvente").text
+    csv = cliente.get(f"/transparencia/cat-revolvente?{q}&formato=csv")
+    assert csv.headers["content-type"].startswith("text/csv") and "anualidad" in csv.text
+    assert "mayor a cero" in cliente.get("/transparencia/cat-revolvente?calcular=1&linea=0").text

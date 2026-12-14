@@ -65,6 +65,12 @@ Todas incluyen **Saldo Vigente y Saldo Vencido**:
   **costo de la garantía en efectivo** (TIIE de Fondeo − rendimiento pagado).
   Resultado: CAT con un decimal y sin IVA, leyendas obligatorias, carátula,
   tabla de amortización con IVA y exportación a CSV.
+- **CAT de créditos revolventes** (`/transparencia/cat-revolvente`): tarjetas y
+  líneas revolventes con los supuestos regulatorios: línea total dispuesta al
+  inicio, saldo constante durante 36 meses de 30 días y liquidación al cierre
+  del tercer año; anualidad al inicio de cada año, comisiones y seguros
+  obligatorios, y costo de la garantía en efectivo. TIIE de Fondeo por omisión:
+  **6.25 %** (capturable en cada simulación).
 - **CAT de publicidad** (`/transparencia/cat-publicidad`): percentil 66 de los
   contratos del último semestre (o proyección si son menos de 100), CAT
   promedio del régimen previo y leyendas para anuncios con vigencia.
