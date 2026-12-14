@@ -3,17 +3,25 @@
 {% block contenido %}
 <h2 class="titulo">CAT de publicidad (percentil 66)</h2>
 <p class="descripcion">
-  Desde el 16/11/2027 la cifra que se anuncia es el percentil 66 del CAT de los contratos del último semestre
-  (100 o más contratos) o de una proyección de los créditos que se espera otorgar en los siguientes seis meses
-  (menos de 100). Para fechas anteriores se muestra el CAT PROMEDIO del régimen previo.
+  Numeral 5.2: con 100 o más contratos del Producto Específico en los seis meses previos (contados desde el último día del
+  mes anterior), percentil 66 del CAT de Contrato de esos créditos; con menos de 100, percentil 66 de la distribución
+  proyectada para los seis meses siguientes. Se excluyen créditos a empleados y personas relacionadas, reestructuras y
+  promociones (5.2.3).
 </p>
 
 {% if error %}<div class="aviso error">{{ error }}</div>{% endif %}
 
 <form method="post" action="/transparencia/cat-publicidad" enctype="multipart/form-data" class="formulario ancho no-imprimir">
   <div class="campo">
-    <label>CAT de cada contrato (%), uno por renglón; opcionalmente <code>cat,monto</code> para el promedio ponderado</label>
-    <textarea name="cats" rows="8" placeholder="45.2,30000&#10;52.8,15000&#10;...">{{ form.cats or '' }}</textarea>
+    <label>Un renglón por contrato o grupo: <code>cat,monto,cantidad,tipo</code>. Sólo <code>cat</code> es obligatorio.
+      El CAT puede ir en % (41.3) o en decimal como en Excel (0.413). <code>tipo</code> marca exclusiones:
+      {% for k, v in tipos_excluidos.items() %}<code>{{ k }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</label>
+    <textarea name="cats" id="cats" rows="9" placeholder="0.278,60000,10&#10;0.294,50000,10&#10;0.31,25000,1,empleado">{{ form.cats or '' }}</textarea>
+  </div>
+  <div class="acciones">
+    <button type="button" class="boton secundario chico" onclick="ejemplo('mas100')">Ejemplo Excel «+ 100» (120 contratos)</button>
+    <button type="button" class="boton secundario chico" onclick="ejemplo('menos100')">Ejemplo Excel «-100» (proyección)</button>
+    <button type="button" class="boton secundario chico" onclick="ejemplo('taller')">Ejercicio 2 del taller (12 contratos)</button>
   </div>
   <div class="campo">
     <label>…o archivo CSV con las mismas columnas</label>
@@ -22,14 +30,14 @@
   <div class="rejilla-form">
     <label>Fecha de cálculo <input type="date" name="fecha_calculo" value="{{ form.fecha_calculo }}"></label>
     <label>Origen de los datos
-      <select name="origen">
-        <option value="otorgados" {% if form.origen == 'otorgados' %}selected{% endif %}>Contratos otorgados (últimos 6 meses)</option>
-        <option value="proyeccion" {% if form.origen == 'proyeccion' %}selected{% endif %}>Proyección (siguientes 6 meses)</option>
+      <select name="origen" id="origen">
+        <option value="otorgados" {% if form.origen == 'otorgados' %}selected{% endif %}>Contratos otorgados (seis meses previos)</option>
+        <option value="proyeccion" {% if form.origen == 'proyeccion' %}selected{% endif %}>Proyección (seis meses siguientes)</option>
       </select></label>
     <label>Método del percentil
       <select name="metodo">
+        <option value="interpolacion" {% if form.metodo == 'interpolacion' %}selected{% endif %}>Interpolación lineal (PERCENTIL.INC de Excel)</option>
         <option value="rango_cercano" {% if form.metodo == 'rango_cercano' %}selected{% endif %}>Rango más cercano</option>
-        <option value="interpolacion" {% if form.metodo == 'interpolacion' %}selected{% endif %}>Interpolación lineal</option>
       </select></label>
     <label>Vigencia de la oferta: desde <input type="date" name="vigencia_desde" value="{{ form.vigencia_desde or '' }}"></label>
     <label>hasta <input type="date" name="vigencia_hasta" value="{{ form.vigencia_hasta or '' }}"></label>
@@ -39,14 +47,17 @@
 </form>
 
 {% if resultado %}
-<div class="aviso info"><strong>Régimen a la fecha de cálculo:</strong> {{ resultado.regimen.nombre }}.</div>
+<div class="aviso info"><strong>Régimen a la fecha de cálculo:</strong> {{ resultado.regimen.nombre }}.
+  Periodo de referencia de los seis meses previos: {{ resultado.periodo_inicio.strftime('%d/%m/%Y') }} al {{ resultado.periodo_fin.strftime('%d/%m/%Y') }}.</div>
 {% for o in resultado.observaciones %}<div class="aviso error">{{ o }}</div>{% endfor %}
+{% if resultado.excluidos %}<div class="aviso info"><strong>Excluidos (5.2.3):</strong>
+  {% for k, v in resultado.excluidos.items() %}{{ k }}: {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
 
 <div class="tarjetas">
-  <div class="tarjeta destacada"><div class="etiqueta">CAT de publicidad (P66)</div><div class="valor grande">{{ '%.1f' % resultado.cat_publicidad }}%</div></div>
-  <div class="tarjeta"><div class="etiqueta">Contratos / registros</div><div class="valor">{{ resultado.n | num }}</div><div class="nota">{{ 'Proyección' if resultado.origen == 'proyeccion' else 'Otorgados' }}</div></div>
+  <div class="tarjeta destacada"><div class="etiqueta">CAT de publicidad (P66)</div><div class="valor grande">{{ '%.1f' % resultado.cat_publicidad }}%</div><div class="nota">Exacto: {{ '%.3f' % resultado.percentil_66 }}%</div></div>
+  <div class="tarjeta"><div class="etiqueta">Contratos considerados</div><div class="valor">{{ resultado.n | num }}</div><div class="nota">{{ 'Proyección' if resultado.origen == 'proyeccion' else 'Otorgados' }}</div></div>
   <div class="tarjeta"><div class="etiqueta">CAT promedio simple</div><div class="valor">{{ '%.1f' % resultado.promedio_simple }}%</div></div>
-  {% if resultado.promedio_ponderado is not none %}<div class="tarjeta"><div class="etiqueta">CAT promedio ponderado</div><div class="valor">{{ '%.1f' % resultado.promedio_ponderado }}%</div></div>{% endif %}
+  {% if resultado.promedio_ponderado is not none %}<div class="tarjeta"><div class="etiqueta">CAT promedio ponderado por monto</div><div class="valor">{{ '%.1f' % resultado.promedio_ponderado }}%</div><div class="nota">Régimen previo</div></div>{% endif %}
   <div class="tarjeta"><div class="etiqueta">Mínimo / máximo</div><div class="valor">{{ '%.1f' % resultado.minimo }}% / {{ '%.1f' % resultado.maximo }}%</div></div>
 </div>
 
@@ -62,5 +73,18 @@
   {% for b in resultado.histograma %}<div class="bin {% if b.desde <= resultado.percentil_66 %}verde{% endif %}" style="height: {{ b.altura }}%" title="desde {{ '%.1f' % b.desde }}%: {{ b.conteo }}"></div>{% endfor %}
 </div>
 <div class="leyenda-hist"><span>{{ '%.1f' % resultado.minimo }}%</span><span>P66 = {{ '%.2f' % resultado.percentil_66 }}%</span><span>{{ '%.1f' % resultado.maximo }}%</span></div>
+<p class="ayuda">En verde, los intervalos hasta el percentil 66: dos de cada tres clientes obtienen un CAT igual o menor al anunciado.</p>
 {% endif %}
+
+<script>
+const EJEMPLOS = {
+  mas100: ["0.278,60000,10","0.294,50000,10","0.312,40000,10","0.339,30000,10","0.351,25000,10","0.365,20000,10","0.398,15000,10","0.413,12000,10","0.447,10000,10","0.456,8000,10","0.469,7000,10","0.482,5000,10"],
+  menos100: ["0.34,,26","0.35,,18"],
+  taller: ["38.2","39.1","39.9","40.2","40.7","41.0","41.5","42.8","43.3","44.1","45.6","46.9"],
+};
+function ejemplo(clave) {
+  document.getElementById('cats').value = EJEMPLOS[clave].join('\n');
+  document.getElementById('origen').value = clave === 'menos100' ? 'proyeccion' : 'otorgados';
+}
+</script>
 {% endblock %}

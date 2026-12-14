@@ -133,6 +133,7 @@ textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--borde); border
 .tabla-desplazable { overflow-x: auto; }
 table.datos.caratula td { vertical-align: top; }
 .histograma .bin.verde { background: var(--acento); }
+p.ayuda { font-size: 12px; color: #6b7a8c; margin: 0 0 9px; }
 details.metodologia { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
 details.metodologia summary { cursor: pointer; font-weight: 600; color: var(--azul); }
 

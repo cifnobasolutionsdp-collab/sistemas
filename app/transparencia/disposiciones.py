@@ -1,8 +1,9 @@
-"""Lista de verificación de transparencia, cálculo y publicación del CAT.
+"""Lista de verificación de cálculo, publicación y transparencia del CAT.
 
-Es una guía operativa de referencia para SOCAPS y SOFOMES. Debe contrastarse
-con el texto vigente de cada disposición (Banxico, CONDUSEF, CNBV) antes de
-usarse como evidencia de cumplimiento.
+Los numerales de Banco de México citan la Circular 21/2009 según la modificó la
+Circular 14/2026 (DOF 13-nov-2026, en vigor el 16-nov-2027). Los requisitos de
+CONDUSEF son una guía de referencia: contrástelos con las disposiciones de
+transparencia vigentes aplicables a cada tipo de entidad.
 """
 from __future__ import annotations
 
@@ -11,153 +12,191 @@ from datetime import date
 from .cat import FECHA_REFORMA, LEYENDA_GARANTIA
 
 ENTIDADES = {
-    "socap": {
-        "nombre": "Sociedad Cooperativa de Ahorro y Préstamo (SOCAP)",
-        "corto": "SOCAP",
-        "ley": "Ley para Regular las Actividades de las Sociedades Cooperativas de Ahorro y Préstamo (LRASCAP)",
-        "supervisor": "CNBV (supervisión) · CONDUSEF (protección al usuario) · Banxico (CAT)",
-        "usuario": "socio",
+    "sofom_enr": {
+        "nombre": "SOFOM Entidad No Regulada (SOFOM E.N.R.)",
+        "corto": "SOFOM E.N.R.",
+        "ley": "Ley General de Organizaciones y Actividades Auxiliares del Crédito (LGOAAC)",
+        "supervisor": "CONDUSEF (transparencia y usuarios) · CNBV (PLD/FT) · Banxico (CAT)",
+        "condusef": "Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.",
+        "usuario": "cliente",
     },
     "sofom_er": {
         "nombre": "SOFOM Entidad Regulada (SOFOM E.R.)",
         "corto": "SOFOM E.R.",
         "ley": "Ley General de Organizaciones y Actividades Auxiliares del Crédito (LGOAAC)",
-        "supervisor": "CNBV (supervisión) · CONDUSEF (protección al usuario) · Banxico (CAT)",
+        "supervisor": "CNBV (supervisión) · CONDUSEF (transparencia y usuarios) · Banxico (CAT)",
+        "condusef": "Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.",
         "usuario": "cliente",
     },
-    "sofom_enr": {
-        "nombre": "SOFOM Entidad No Regulada (SOFOM E.N.R.)",
-        "corto": "SOFOM E.N.R.",
-        "ley": "Ley General de Organizaciones y Actividades Auxiliares del Crédito (LGOAAC)",
-        "supervisor": "CONDUSEF (supervisión en materia de usuarios) · CNBV (PLD/FT) · Banxico (CAT)",
-        "usuario": "cliente",
+    "socap": {
+        "nombre": "Sociedad Cooperativa de Ahorro y Préstamo (SOCAP)",
+        "corto": "SOCAP",
+        "ley": "Ley para Regular las Actividades de las Sociedades Cooperativas de Ahorro y Préstamo (LRASCAP)",
+        "supervisor": "CNBV (supervisión) · CONDUSEF (transparencia y usuarios) · Banxico (CAT)",
+        "condusef": "Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP",
+        "usuario": "socio",
     },
 }
 
-_BANXICO = "Banxico — Circular 21/2009"
-_BANXICO_14 = "Banxico — Circular 14/2026 (modifica la Circular 21/2009)"
-_LTOSF = "LTOSF"
-_CONDUSEF = "CONDUSEF — disposiciones de transparencia y sanas prácticas aplicables"
+C14 = "Circ. 21/2009 mod. por Circ. 14/2026"
+LTOSF = "LTOSF"
 
 
 def requisitos(entidad: str, fecha: date) -> list[dict]:
-    """Requisitos agrupados, marcando los que introduce la Circular 14/2026."""
+    """Requisitos agrupados. ``nuevo`` marca lo que introduce o modifica la Circular 14/2026."""
     reforma = fecha >= FECHA_REFORMA
-    usuario = ENTIDADES[entidad]["usuario"]
+    e = ENTIDADES[entidad]
+    u = e["usuario"]
+    cond = "CONDUSEF — " + e["condusef"]
     r: list[dict] = []
 
-    def agregar(grupo, requisito, detalle, fuente, nuevo=False, aplica=True):
+    def add(grupo, requisito, detalle, fuente, nuevo=False, aplica=True):
         r.append({"grupo": grupo, "requisito": requisito, "detalle": detalle, "fuente": fuente,
                   "nuevo": nuevo, "aplica": aplica, "vigente": (not nuevo) or reforma})
 
-    g = "1. Cálculo del CAT"
-    agregar(g, "Ecuación de equivalencia financiera",
-            "Igualar el valor presente de las disposiciones con el de los pagos, con el tiempo en años y "
-            "fracciones de año; el CAT es la tasa anual efectiva resultante.", _BANXICO)
-    agregar(g, "Expresión del CAT",
-            "Porcentaje anual con un decimal y sin IVA.", _BANXICO)
-    agregar(g, "Intereses ordinarios",
-            "Incluir los intereses ordinarios con la tasa pactada. Si la tasa es variable, usar el valor de la "
-            "referencia vigente a la fecha de cálculo.", _BANXICO)
-    agregar(g, "Comisiones",
-            "Incluir comisiones por contratación, apertura, disposición, administración, preoriginación o "
-            "equivalentes, aun cuando se financien dentro del crédito.", _BANXICO_14, nuevo=True)
-    agregar(g, "Seguros obligatorios",
-            "Incluir las primas de seguros que se exijan para contratar o mantener el crédito, aun financiadas. "
-            "Los seguros opcionales no forman parte del CAT.", _BANXICO_14, nuevo=True)
-    agregar(g, "Costo de garantías en efectivo",
-            "Incluir los intereses que el monto depositado como garantía generaría a la TIIE de Fondeo, menos "
-            "el rendimiento que la entidad pague por mantenerlo (aplica, p. ej., al ahorro o garantía líquida "
-            f"exigida al {usuario}).", _BANXICO_14, nuevo=True)
-    agregar(g, "Conceptos excluidos",
-            "IVA, intereses moratorios, comisiones por incumplimiento y seguros opcionales.", _BANXICO)
+    g = "1. Alcance y definiciones"
+    add(g, "Entidades obligadas",
+        "La Circular 14/2026 nombra expresamente a las SOFOM reguladas y no reguladas y a las sociedades "
+        "cooperativas de ahorro y préstamo.", C14 + ", num. 1 (Entidades)", nuevo=True)
+    add(g, "Producto Específico",
+        "Unidad sobre la que se calcula y publica el CAT: productos con un mismo nombre comercial o, en una "
+        "campaña con mejores condiciones, el subconjunto de créditos al que aplica la oferta.",
+        C14 + ", num. 1", nuevo=True)
+    add(g, "TIIE de Fondeo",
+        "TIIE a plazo de un día hábil que publica Banxico (Circular 3/2012). Se usa para valuar las garantías "
+        "en efectivo.", C14 + ", num. 1", nuevo=True)
 
-    g = "2. Publicación y difusión del CAT"
-    agregar(g, "CAT en publicidad (régimen previo)",
-            "Mostrar 'CAT PROMEDIO' con la leyenda 'sin IVA', 'Para fines informativos y de comparación', "
-            "fecha de cálculo y vigencia de la oferta.", _BANXICO, aplica=not reforma)
-    agregar(g, "CAT de publicidad (percentil 66)",
-            "La cifra anunciada es el percentil 66 del CAT de los contratos del último semestre (si fueron "
-            "100 o más); con menos de 100, el percentil 66 proyectado para los siguientes seis meses. La "
-            "palabra 'de publicidad' sigue a 'CAT'.", _BANXICO_14, nuevo=True)
-    agregar(g, "Leyenda 'sin IVA'",
-            "Inmediatamente después del valor del CAT.", _BANXICO_14, nuevo=True)
-    agregar(g, "Leyenda de garantía en efectivo",
-            f"Cuando se exija garantía en efectivo: '{LEYENDA_GARANTIA}', inmediatamente después del valor "
-            "numérico del CAT.", _BANXICO_14, nuevo=True)
-    agregar(g, "Vigencia de la oferta",
-            "La publicidad debe precisar el periodo de vigencia de la oferta.", _BANXICO_14, nuevo=True)
-    agregar(g, "Prominencia",
-            "El CAT debe destacarse en forma notoria, con la misma o mayor visibilidad que la tasa de interés.",
-            _BANXICO)
-    agregar(g, "CAT individual en carátula, contrato y estado de cuenta",
-            f"Informar al {usuario} el CAT del crédito específico (no el de publicidad) en la oferta "
-            "vinculante, la carátula, el contrato y los estados de cuenta.", f"{_BANXICO} · {_LTOSF}")
-    agregar(g, "Simulador y página de internet",
-            "Poner a disposición del público el CAT y la información de comisiones de cada producto en "
-            "sucursales y en la página de internet de la entidad.", f"{_LTOSF} · {_CONDUSEF}")
+    g = "2. Cálculo del CAT"
+    add(g, "Fórmula",
+        "Igualar el valor presente de las disposiciones (Aj) con el de los pagos (Bk); el CAT es la tasa anual "
+        "que resuelve la ecuación.", "Circ. 21/2009, num. 4.1")
+    add(g, "Costos financiados",
+        "Lo que se financie para cubrir comisiones, seguros o cualquier costo exigido se suma a la disposición "
+        "y se registra como pago en una sola exhibición a la firma (o cuando sea exigible de contado).",
+        C14 + ", num. 4.2 a)", nuevo=True)
+    add(g, "Comisiones",
+        "Contratación, disposición, administración, preoriginación o equivalentes, aunque tengan otro nombre. "
+        "Se usa el monto registrado ante la autoridad; puede ser menor o cero sólo si una promoción lo "
+        "establece en el contrato.", C14 + ", num. 4.2 c) y párrafo tercero", nuevo=True)
+    add(g, "Garantías en efectivo",
+        "Costo = intereses que el cliente obtendría invirtiendo la garantía a la TIIE de Fondeo publicada en el "
+        "DOF más reciente, con capitalización simple y la misma periodicidad de pago del crédito, menos los "
+        "rendimientos que la entidad pague. Considerar aumentos, disminuciones y extinción anticipada pactados.",
+        C14 + ", num. 4.2 d Bis)", nuevo=True)
+    add(g, "Exclusiones",
+        "Deducciones fiscales del cliente y reducciones de tasa o comisiones por eventos fuera de su control "
+        "(salvo el estado de cuenta de revolventes).", C14 + ", num. 4.2 j)", nuevo=True)
+    add(g, "Pago oportuno (sin moratorios)",
+        "Se supone que el cliente cumple oportunamente: no se consideran cargos por pago anticipado, pago "
+        "tardío o incumplimiento.", C14 + ", num. 5.1 a)", nuevo=True)
+    add(g, "Valores no conocidos",
+        "Estimarlos con elementos aprobados por el órgano interno, contratos de adhesión registrados, estudios "
+        "de mercado y datos históricos; conservar la evidencia tres años.", C14 + ", num. 5.1 c)", nuevo=True)
+    add(g, "Cambios pactados", "Si los elementos varían en fechas conocidas, se consideran en la fecha pactada.",
+        C14 + ", num. 5.1 e)", nuevo=True)
+    add(g, "Periodos uniformes",
+        "Año de 2 semestres, 4 trimestres, 12 meses, 13 periodos de 28 días, 24 quincenas, 26 catorcenas, 36 "
+        "decenas o 52 semanas. Un solo pago al vencimiento: exponente = días ÷ 360.", C14 + ", num. 5.1 f)",
+        nuevo=True)
+    add(g, "Seguros obligatorios",
+        "Estimar la prima con la información disponible; a solicitud del cliente, calcular el CAT con la "
+        "cotización de la aseguradora que proponga (si cumple las características). Evidencia tres años.",
+        C14 + ", num. 5.1 g)", nuevo=True)
 
-    g = "3. Transparencia ante el usuario (CONDUSEF)"
-    agregar(g, "Registro de contratos de adhesión (RECA)",
-            "Registrar los modelos de contrato de adhesión y su carátula antes de ofrecerlos; publicar el "
-            "número de registro en el contrato.", _CONDUSEF)
-    agregar(g, "Carátula del contrato",
-            "CAT, tasa de interés anual ordinaria y moratoria (indicando si es fija o variable), monto o línea "
-            "de crédito, plazo, monto total a pagar o mínimo, comisiones relevantes, seguros y advertencias.",
-            _CONDUSEF)
-    agregar(g, "Advertencias en carátula",
-            "Incumplir tus obligaciones te puede generar comisiones e intereses moratorios. Contratar créditos "
-            "que excedan tu capacidad de pago afecta tu historial crediticio. El avalista, obligado solidario "
-            "o coacreditado responderá como obligado principal frente a la entidad.", _CONDUSEF)
-    agregar(g, "Tabla de amortización",
-            f"Entregar al {usuario} la tabla de amortización con fechas, capital, intereses, IVA, comisiones y "
-            "saldo insoluto.", _CONDUSEF)
-    agregar(g, "Estados de cuenta",
-            "Incluir CAT, tasa, comisiones cobradas en el periodo, saldo, fecha límite de pago y datos de la "
-            "Unidad Especializada (UNE).", _CONDUSEF)
-    agregar(g, "Unidad Especializada de Atención a Usuarios (UNE)",
-            "Publicar domicilio, teléfono y correo de la UNE y los datos de contacto de la CONDUSEF.",
-            _CONDUSEF)
-    agregar(g, "Publicidad veraz",
-            "La publicidad no debe inducir a error; debe incluir el CAT, la tasa y la referencia a requisitos "
-            "de contratación y comisiones.", _CONDUSEF)
-    agregar(g, "Registro de Prestadores de Servicios Financieros (SIPRES)",
-            "Mantener actualizada la información de la entidad en el SIPRES.", _CONDUSEF)
+    g = "3. CAT de publicidad"
+    add(g, "Menos de 100 contratos",
+        "Si en los seis meses previos (contados desde el último día del mes anterior) se originaron menos de 100 "
+        "contratos del Producto Específico: percentil 66 de la distribución proyectada para los seis meses "
+        "siguientes.", C14 + ", num. 5.2.1", nuevo=True)
+    add(g, "100 contratos o más",
+        "Percentil 66 de la distribución del CAT de Contrato de los créditos otorgados en esos seis meses. En "
+        "promociones, se recalculan esos créditos con los términos promocionales.", C14 + ", num. 5.2.2",
+        nuevo=True)
+    add(g, "Contratos excluidos",
+        "Créditos a empleados y personas relacionadas, reestructuras (aunque se documenten como nuevos) y "
+        "créditos de promociones que mejoren condiciones (salvo 5.2.2).", C14 + ", num. 5.2.3", nuevo=True)
+    add(g, "Evidencia", "Conservar cálculos, estimaciones y parámetros del CAT de publicidad durante tres años.",
+        C14 + ", num. 5.2.4", nuevo=True)
+    add(g, "CAT promedio (régimen previo)",
+        "Hasta el 15-nov-2027 se publica el CAT promedio con la leyenda 'Sin IVA', fecha de cálculo y vigencia.",
+        "Circ. 21/2009 (texto previo)", aplica=not reforma)
 
-    g = "4. Comisiones"
-    agregar(g, "Registro y notificación de comisiones",
-            "Informar las comisiones (y sus modificaciones) a la autoridad competente antes de cobrarlas y "
-            f"darlas a conocer al {usuario} con la anticipación que fije la disposición aplicable.", _LTOSF)
-    agregar(g, "Prohibición de comisiones no pactadas",
-            "No cobrar comisiones que no estén en el contrato ni por conceptos no permitidos (p. ej., dos "
-            "comisiones por un mismo hecho generador).", _LTOSF)
+    g = "4. Créditos revolventes"
+    add(g, "Pago Mínimo, tasa y línea constantes",
+        "La metodología del Pago Mínimo y la tasa son constantes; el monto total de la línea es constante "
+        "durante tres años.", C14 + ", num. 5.4.1 iii)", nuevo=True)
+    add(g, "Comisión por administración",
+        "Monto y periodicidad registrados. Si es anual, se cobra cada año el último día del mes de celebración "
+        "del contrato, constante tres años. Sólo comisiones del titular (no tarjetas adicionales).",
+        C14 + ", num. 5.4.1 iv)", nuevo=True)
+    add(g, "Garantía en efectivo",
+        "Costo constante tres años o el plazo menor pactado para su devolución.", C14 + ", num. 5.4.1 v)",
+        nuevo=True)
+    add(g, "Plazo", "36 meses de 30 días; el saldo insoluto se amortiza al final del último periodo del tercer "
+        "año, aunque la línea tenga otro plazo o se renueve.", "Circ. 21/2009, num. 5.4.2")
+    add(g, "CAT 0.0% en promociones",
+        "Sólo si la promoción no cobra intereses y su acceso no tiene comisión. Si hay comisión por "
+        "administración, indicar que no se considera en el cálculo del CAT.", C14 + ", num. 5.4.3.1", nuevo=True)
+    add(g, "Estado de cuenta",
+        "Tasa y comisión por administración vigentes a la fecha de corte; en tarjetas con cuadro comparativo, "
+        "CAT según la segmentación por clase de tarjeta y rango de línea que publique Banxico.",
+        C14 + ", num. 5.4.3.3", nuevo=True)
+    add(g, "Disposiciones a plazo fijo",
+        "Cada disposición a plazo fijo se informa con el CAT de un crédito a plazo fijo al momento de disponer.",
+        C14 + ", num. 5.4.3.4 y 5.4.3.5", nuevo=True)
+    add(g, "Tabla de amortización por disposición",
+        "Entregar la tabla de amortización de cada disposición a plazo fijo (Circular 16/2007).",
+        C14 + ", num. 5.4.3.5 i)", nuevo=True, aplica=entidad == "sofom_er")
 
-    g = "5. Créditos revolventes"
-    agregar(g, "Supuestos de cálculo",
-            "Suponer que se dispone del monto total de la línea al inicio y que el saldo es constante durante 36 "
-            "meses de 30 días, liquidándose al cierre del tercer año, sin importar el plazo real ni la renovación "
-            "automática.", _BANXICO_14)
-    agregar(g, "Comisiones y seguros en revolventes",
-            "Incluir anualidad, comisiones periódicas y seguros obligatorios para contratar o mantener la línea; "
-            "excluir cargos por pago tardío, sobregiro o incumplimiento.", _BANXICO_14, nuevo=True)
-    agregar(g, "Publicidad de tarjetas",
-            "Además del CAT de publicidad, la publicidad de tarjetas de crédito debe incluir la tasa de interés "
-            "ordinaria anual.", _BANXICO_14, nuevo=True)
-    agregar(g, "CAT en estados de cuenta de tarjetas",
-            "Mostrar el CAT conforme a la segmentación por clase de tarjeta y rango de línea que publique Banxico.",
-            _BANXICO_14, nuevo=True)
+    g = "5. Información al público"
+    add(g, "Un solo valor", "Mostrar el CAT como un solo valor, sin máximos ni mínimos.", C14 + ", num. 7 i)",
+        nuevo=True)
+    add(g, "Un decimal", "Expresar el CAT de forma notoria, en porcentaje, redondeado a un decimal.",
+        C14 + ", num. 7 ii)", nuevo=True)
+    add(g, "«Sin IVA»", "Incorporar la leyenda «Sin IVA» inmediatamente después del valor numérico.",
+        C14 + ", num. 7 iii)", nuevo=True)
+    add(g, "«de publicidad» y vigencia",
+        "En publicidad, inmediatamente después de «CAT», la leyenda «de publicidad» y el periodo de vigencia de "
+        "la oferta.", C14 + ", num. 7 iv)", nuevo=True)
+    add(g, "Leyenda de garantía en efectivo",
+        f"Si se exige garantía en efectivo: «{LEYENDA_GARANTIA}», inmediatamente después del valor del CAT.",
+        C14 + ", num. 7 v)", nuevo=True)
+    add(g, "Ofertas preaprobadas o personalizadas",
+        "Incluir el CAT específico de la oferta; si no se pueden determinar los seguros, el CAT de publicidad.",
+        C14 + ", num. 7", nuevo=True)
+    add(g, "Publicidad de tarjetas de crédito",
+        "Incluir también la tasa de interés ordinaria anual correspondiente al CAT de publicidad y la comisión "
+        "por administración del producto.", C14 + ", num. 7", nuevo=True)
+    add(g, "Simuladores en internet o apps",
+        "El CAT debe obtenerse con las características específicas del crédito simulado, sin omitir ningún "
+        "elemento de costo del contrato (incluida la garantía en efectivo).", C14 + ", num. 7", nuevo=True)
+    add(g, "Monto total a pagar", "Incluir el monto total a pagar en la carátula de los contratos de adhesión "
+        "(créditos distintos a revolventes).", C14 + ", num. 6", nuevo=True)
+    add(g, "Requerimientos de Banxico", "Entregar a Banco de México la información que requiera para verificar "
+        "el cumplimiento.", C14 + ", num. 8", nuevo=True)
 
+    g = "6. Transparencia ante el usuario (CONDUSEF)"
+    add(g, "Contratos de adhesión (RECA)",
+        "Registrar el contrato de adhesión y su carátula antes de ofrecerlo; el CAT del contrato debe "
+        "coincidir con la metodología de Banxico.", cond)
+    add(g, "Carátula",
+        "CAT, tasa de interés ordinaria (fija o variable), monto o línea, plazo, monto total a pagar, "
+        "comisiones, seguros y advertencias.", cond)
+    add(g, "Tabla de amortización",
+        f"Entregar al {u} la tabla de amortización con fechas, capital, intereses, IVA, comisiones y saldo.",
+        cond)
+    add(g, "Estados de cuenta", "Incluir CAT, tasa, comisiones del periodo, saldo, fecha límite de pago y "
+        "datos de la Unidad Especializada (UNE).", cond)
+    add(g, "Registro de comisiones",
+        "Registrar las comisiones y sus modificaciones ante la autoridad antes de cobrarlas; el CAT debe usar "
+        "el monto registrado.", f"{LTOSF} · {C14}, num. 4.2")
+    add(g, "UNE y datos de CONDUSEF", "Publicar los datos de la Unidad Especializada y de la CONDUSEF.", cond)
+    add(g, "Publicidad veraz", "No inducir a error; anunciar el CAT conforme al numeral 7.", f"{cond} · {LTOSF}")
+    add(g, "SIPRES", "Mantener actualizado el registro en el Sistema de Registro de Prestadores de Servicios "
+        "Financieros.", cond)
     if entidad == "socap":
-        agregar("6. Específico SOCAP", "Operación sólo con socios",
-                "El crédito se otorga a socios; el ahorro o la parte social exigidos como garantía deben "
-                "valuarse en el CAT como garantía en efectivo a partir del 16-nov-2027.", "LRASCAP · " + _BANXICO_14,
-                nuevo=True)
-    elif entidad == "sofom_enr":
-        agregar("6. Específico SOFOM E.N.R.", "Dictamen y supervisión de CONDUSEF",
-                "Mantener el registro vigente ante CONDUSEF y atender la supervisión de transparencia, RECA, "
-                "UNE y publicidad.", _CONDUSEF)
-    else:
-        agregar("6. Específico SOFOM E.R.", "Supervisión de CNBV",
-                "Además de CONDUSEF, la CNBV supervisa como entidad regulada; aplican sus disposiciones prudenciales.",
-                "LGOAAC")
+        add(g, "Ahorro o parte social como garantía",
+            f"Si al {u} se le exige mantener ahorro o depósito como condición del crédito, valuarlo como garantía "
+            "en efectivo (TIIE de Fondeo menos el rendimiento que paga la cooperativa).",
+            C14 + ", num. 4.2 d Bis)", nuevo=True)
     return r
