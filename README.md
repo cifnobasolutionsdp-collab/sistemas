@@ -68,6 +68,8 @@ Todas incluyen **Saldo Vigente y Saldo Vencido**:
 - **CAT de publicidad** (`/transparencia/cat-publicidad`): percentil 66 de los
   contratos del último semestre (o proyección si son menos de 100), CAT
   promedio del régimen previo y leyendas para anuncios con vigencia.
+- **Versión independiente**: `docs/simulador_cat.html` reúne las tres pantallas
+  en un solo archivo que se abre en el navegador, sin instalar nada.
 - **Disposiciones Banxico / CONDUSEF** (`/transparencia/disposiciones`): lista
   de verificación de cálculo, publicación y transparencia por tipo de entidad
   (SOCAP, SOFOM E.R., SOFOM E.N.R.).

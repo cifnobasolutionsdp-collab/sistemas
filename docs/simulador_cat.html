@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador del CAT — SOCAPS y SOFOMES</title>
+<style>
+:root{--azul:#14406e;--azul2:#1d5a9a;--verde:#0e7c61;--fondo:#f4f6f9;--borde:#d8dee7;--texto:#23303e;--rojo:#b3392f;--ambar:#b07a1f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:14.5px}
+header{background:var(--azul);color:#fff;padding:16px 28px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:12.5px;color:#c3d4e8}
+nav.pestanas{display:flex;gap:4px;padding:0 28px;background:var(--azul)}
+nav.pestanas button{background:transparent;border:0;color:#d5e2f1;padding:10px 16px;font-size:14px;cursor:pointer;border-radius:6px 6px 0 0}
+nav.pestanas button.activa{background:var(--fondo);color:var(--azul);font-weight:600}
+main{padding:22px 28px;max-width:1250px;margin:0 auto}
+section{display:none}section.activa{display:block}
+h2{color:var(--azul);font-size:20px;margin:0 0 4px}h3{color:var(--azul);font-size:16px;margin:18px 0 8px}
+p.desc{color:#5a6a7c;margin:0 0 16px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:14px}
+fieldset{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:10px 14px 4px;margin:0}
+legend{font-weight:600;color:var(--azul);font-size:13px;padding:0 4px}
+label{display:block;font-size:12px;color:#46586c;margin-bottom:9px}
+label input,label select{display:block;width:100%;margin-top:3px}
+label.casilla input{display:inline;width:auto;margin:0 5px 0 0}
+input,select,textarea{padding:7px 9px;border:1px solid var(--borde);border-radius:6px;font-size:13.5px;background:#fff;color:var(--texto)}
+textarea{width:100%;font:13px monospace}
+.boton{background:var(--azul2);color:#fff;border:0;padding:8px 16px;border-radius:6px;font-size:14px;cursor:pointer}
+.boton:hover{background:var(--azul)}.boton.sec{background:#fff;color:var(--azul);border:1px solid var(--borde)}.boton.chico{padding:4px 10px;font-size:12.5px}
+.acciones{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.aviso{padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:13.5px}
+.aviso.ok{background:#e2f2ec;color:#0c5c47;border:1px solid #b5ddd0}.aviso.error{background:#f9e5e2;color:#83291f;border:1px solid #eac4bf}.aviso.info{background:#e6eef8;color:#1d4977;border:1px solid #c4d7ec}
+.tarjetas{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:12px 16px;min-width:170px;flex:1}
+.tarjeta.dest{border:2px solid var(--azul2)}
+.tarjeta .et{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#6b7a8c}
+.tarjeta .v{font-size:21px;font-weight:600;color:var(--azul);margin-top:4px}.tarjeta .v.g{font-size:30px}
+.tarjeta .n{font-size:11.5px;color:#6b7a8c;margin-top:3px}
+.leyenda{background:#fff;border-left:5px solid var(--azul);padding:12px 16px;font-size:16px;font-weight:600;margin:6px 0 16px;border-radius:4px}
+.leyenda.sec{border-left-color:var(--verde);font-size:14px}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}@media(max-width:900px){.dos{grid-template-columns:1fr}}
+.desplaza{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--borde);margin:8px 0 18px}
+th{background:#eaeff5;text-align:left;padding:7px 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#46586c}
+td{padding:6px 9px;border-top:1px solid #edf0f4;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:700;background:#f2f5f9;border-top:2px solid var(--borde)}
+.p{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+.p.si{background:#e2f2ec;color:#0c5c47}.p.no{background:#f9e5e2;color:#83291f}.p.med{background:#f7edd8;color:#7c5410}
+.hist{display:flex;align-items:flex-end;gap:2px;height:140px;margin:10px 0 4px}
+.hist div{flex:1;background:var(--azul2);border-radius:2px 2px 0 0;min-height:1px}.hist div.v{background:var(--verde)}
+.hist-et{display:flex;justify-content:space-between;font-size:11.5px;color:#6b7a8c}
+details{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:10px 14px;font-size:13px}
+summary{cursor:pointer;font-weight:600;color:var(--azul)}
+footer{font-size:12px;color:#6b7a8c;padding:16px 28px 30px;max-width:1250px;margin:0 auto}
+@media print{header nav,nav.pestanas,.no-imprimir{display:none!important}body{background:#fff}main{padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulador del Costo Anual Total (CAT) — SOCAPS y SOFOMES</h1>
+  <p>Circular 21/2009 de Banco de México y su modificación por la Circular 14/2026 (DOF 13/11/2026, en vigor el 16/11/2027) · Transparencia CONDUSEF</p>
+</header>
+<nav class="pestanas no-imprimir">
+  <button data-p="sim" class="activa">Simulador del CAT</button>
+  <button data-p="pub">CAT de publicidad</button>
+  <button data-p="disp">Disposiciones Banxico / CONDUSEF</button>
+</nav>
+
+<main>
+<!-- ======================= SIMULADOR ======================= -->
+<section id="sim" class="activa">
+  <h2>Simulador del CAT</h2>
+  <p class="desc">El régimen normativo se determina con la <strong>fecha de cálculo</strong>: antes del 16/11/2027 se aplica la Circular 21/2009 previa; desde esa fecha, la reforma de la Circular 14/2026.</p>
+  <form id="fsim" class="no-imprimir">
+    <div class="rejilla">
+      <fieldset><legend>Entidad y producto</legend>
+        <label>Tipo de entidad<select name="entidad"></select></label>
+        <label>Producto<input name="producto" value="Crédito personal"></label>
+        <label>Fecha de cálculo<input type="date" name="fecha_calculo"></label>
+        <label>Fecha de inicio (disposición)<input type="date" name="fecha_inicio"></label>
+      </fieldset>
+      <fieldset><legend>Condiciones del crédito</legend>
+        <label>Monto del crédito ($)<input type="number" step="0.01" min="0" name="monto" value="50000"></label>
+        <label>Número de pagos<input type="number" min="1" max="1200" name="plazo_pagos" value="24"></label>
+        <label>Periodicidad<select name="periodicidad"></select></label>
+        <label>Amortización<select name="amortizacion"><option value="pagos_fijos">Pagos fijos (francés)</option><option value="capital_constante">Capital constante (alemán)</option></select></label>
+      </fieldset>
+      <fieldset><legend>Tasa de interés (sin IVA)</legend>
+        <label>Tipo de tasa<select name="tipo_tasa"><option value="fija">Fija</option><option value="variable">Variable (referencia + sobretasa)</option></select></label>
+        <label>Tasa anual ordinaria fija (%)<input type="number" step="0.0001" min="0" name="tasa_anual" value="36"></label>
+        <label>Tasa de referencia a la fecha de cálculo (%)<input type="number" step="0.0001" min="0" name="tasa_referencia"></label>
+        <label>Sobretasa (puntos)<input type="number" step="0.0001" min="0" name="sobretasa"></label>
+        <label>Tasa moratoria anual (%)<input type="number" step="0.0001" min="0" name="tasa_moratoria" value="54"></label>
+        <label>Base de días<select name="base_dias"><option>360</option><option>365</option></select></label>
+      </fieldset>
+      <fieldset><legend>Comisiones (sin IVA)</legend>
+        <label>Apertura (% del monto)<input type="number" step="0.0001" min="0" name="comision_apertura_pct" value="2"></label>
+        <label>Apertura (monto fijo $)<input type="number" step="0.01" min="0" name="comision_apertura_monto" value="0"></label>
+        <label class="casilla"><input type="checkbox" name="comision_apertura_financiada"> Apertura financiada en el crédito</label>
+        <label>Otras comisiones iniciales ($)<input type="number" step="0.01" min="0" name="otras_comisiones_iniciales" value="0" title="Contratación, investigación, preoriginación, disposición"></label>
+        <label>Administración por periodo ($)<input type="number" step="0.01" min="0" name="comision_administracion" value="0"></label>
+        <label>IVA (%)<input type="number" step="0.01" min="0" name="iva" value="16"></label>
+        <label class="casilla"><input type="checkbox" name="iva_intereses" checked> Intereses gravados con IVA</label>
+      </fieldset>
+      <fieldset><legend>Seguros</legend>
+        <label>Prima única obligatoria ($)<input type="number" step="0.01" min="0" name="seguro_prima_unica" value="0"></label>
+        <label class="casilla"><input type="checkbox" name="seguro_prima_unica_financiada"> Prima única financiada</label>
+        <label>Prima obligatoria por periodo ($)<input type="number" step="0.01" min="0" name="seguro_prima_periodica" value="45"></label>
+        <label>Seguro opcional por periodo ($)<input type="number" step="0.01" min="0" name="seguro_opcional_periodico" value="0" title="No forma parte del CAT"></label>
+      </fieldset>
+      <fieldset><legend>Garantía en efectivo / ahorro exigido</legend>
+        <label>Garantía (% del monto)<input type="number" step="0.0001" min="0" name="garantia_pct" value="10"></label>
+        <label>Garantía (monto fijo $)<input type="number" step="0.01" min="0" name="garantia_monto" value="0"></label>
+        <label>TIIE de Fondeo a la fecha de cálculo (%)<input type="number" step="0.0001" min="0" name="tiie_fondeo" value="6.26"></label>
+        <label>Rendimiento que paga la entidad (%)<input type="number" step="0.0001" min="0" name="rendimiento_garantia" value="2"></label>
+        <label>Base de días TIIE<select name="base_dias_tiie"><option>360</option><option>365</option></select></label>
+      </fieldset>
+    </div>
+    <div class="acciones">
+      <button class="boton" type="submit">Calcular CAT</button>
+      <button class="boton sec" type="reset">Restablecer</button>
+    </div>
+  </form>
+  <div id="rsim"></div>
+</section>
+
+<!-- ======================= PUBLICIDAD ======================= -->
+<section id="pub">
+  <h2>CAT de publicidad (percentil 66)</h2>
+  <p class="desc">Desde el 16/11/2027 la cifra anunciada es el percentil 66 del CAT de los contratos del último semestre (100 o más contratos) o de una proyección de los créditos que se espera otorgar en los siguientes seis meses (menos de 100). Para fechas anteriores se muestra el CAT PROMEDIO del régimen previo.</p>
+  <form id="fpub" class="no-imprimir">
+    <fieldset style="margin-bottom:14px">
+      <label>CAT de cada contrato (%), uno por renglón; opcionalmente <code>cat,monto</code> para el promedio ponderado
+        <textarea name="cats" rows="8" placeholder="45.2,30000&#10;52.8,15000"></textarea></label>
+      <label>…o archivo CSV con las mismas columnas<input type="file" name="archivo" accept=".csv,.txt"></label>
+      <div class="acciones"><button class="boton sec chico" type="button" id="ejemplo">Cargar 130 CAT de ejemplo</button></div>
+    </fieldset>
+    <div class="rejilla">
+      <label>Fecha de cálculo<input type="date" name="fecha_calculo"></label>
+      <label>Origen de los datos<select name="origen"><option value="otorgados">Contratos otorgados (últimos 6 meses)</option><option value="proyeccion">Proyección (siguientes 6 meses)</option></select></label>
+      <label>Método del percentil<select name="metodo"><option value="rango_cercano">Rango más cercano</option><option value="interpolacion">Interpolación lineal</option></select></label>
+      <label>Vigencia de la oferta: desde<input type="date" name="vigencia_desde"></label>
+      <label>hasta<input type="date" name="vigencia_hasta"></label>
+      <label class="casilla" style="align-self:center"><input type="checkbox" name="garantia"> El producto exige garantía en efectivo</label>
+    </div>
+    <button class="boton" type="submit">Calcular</button>
+  </form>
+  <div id="rpub"></div>
+</section>
+
+<!-- ======================= DISPOSICIONES ======================= -->
+<section id="disp">
+  <h2>Disposiciones de cálculo, transparencia y publicación del CAT</h2>
+  <p class="desc" id="disp-desc"></p>
+  <div class="acciones no-imprimir">
+    <label style="margin:0">Tipo de entidad<select id="disp-entidad"></select></label>
+    <label style="margin:0">Fecha de referencia<input type="date" id="disp-fecha"></label>
+    <button class="boton sec" type="button" onclick="window.print()">Imprimir</button>
+  </div>
+  <div id="rdisp"></div>
+</section>
+</main>
+
+<footer>
+  Herramienta de apoyo. Los criterios que el texto oficial pudiera precisar de otro modo (método del percentil, base de días de la TIIE de Fondeo, redacción literal de leyendas) son parámetros del simulador; contraste siempre con la Circular 21/2009 compilada, la Circular 14/2026 publicada en el DOF y las disposiciones de la CONDUSEF aplicables. Todos los cálculos se realizan en su navegador; no se envía información a ningún servidor.
+</footer>
+
+<script>
+"use strict";
+/* =========================================================================
+   Motor de cálculo del CAT
+   Σ A_j/(1+i)^t_j = Σ B_k/(1+i)^s_k  (t en años: número de periodo ÷ pagos por año)
+   ========================================================================= */
+const FECHA_REFORMA = "2027-11-16";
+const LEYENDA_GARANTIA = "El CAT refleja el costo asociado a la garantía en efectivo exigida";
+const MIN_CONTRATOS = 100;
+const PERIODICIDADES = { // [pagos por año, días por periodo, días naturales]
+  semanal:[52,7,7], catorcenal:[26,14,14], quincenal:[24,15,15], mensual:[12,30,30],
+  bimestral:[6,60,60], trimestral:[4,90,90], semestral:[2,180,180], anual:[1,360,365]
+};
+const PLURAL = {semanal:"semanales",catorcenal:"catorcenales",quincenal:"quincenales",mensual:"mensuales",bimestral:"bimestrales",trimestral:"trimestrales",semestral:"semestrales",anual:"anuales"};
+const ENTIDADES = {
+  socap:{nombre:"Sociedad Cooperativa de Ahorro y Préstamo (SOCAP)",corto:"SOCAP",ley:"Ley para Regular las Actividades de las Sociedades Cooperativas de Ahorro y Préstamo (LRASCAP)",supervisor:"CNBV (supervisión) · CONDUSEF (protección al usuario) · Banxico (CAT)",usuario:"socio"},
+  sofom_er:{nombre:"SOFOM Entidad Regulada (SOFOM E.R.)",corto:"SOFOM E.R.",ley:"Ley General de Organizaciones y Actividades Auxiliares del Crédito (LGOAAC)",supervisor:"CNBV (supervisión) · CONDUSEF (protección al usuario) · Banxico (CAT)",usuario:"cliente"},
+  sofom_enr:{nombre:"SOFOM Entidad No Regulada (SOFOM E.N.R.)",corto:"SOFOM E.N.R.",ley:"Ley General de Organizaciones y Actividades Auxiliares del Crédito (LGOAAC)",supervisor:"CONDUSEF (supervisión en materia de usuarios) · CNBV (PLD/FT) · Banxico (CAT)",usuario:"cliente"}
+};
+
+class ErrorCAT extends Error {}
+const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
+const redondearCAT = i => Math.floor(i * 1000 + 0.5) / 10;   // % con un decimal
+const fmt$ = x => "$" + Number(x).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtP = (x,d=2) => Number(x).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d}) + "%";
+const fmtF = iso => { const [a,m,d] = iso.split("-"); return `${d}/${m}/${a}`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hoyISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+
+function regimen(fechaISO) {
+  if (fechaISO >= FECHA_REFORMA) return {
+    clave:"c14_2026", nombre:"Circular 21/2009 modificada por la Circular 14/2026",
+    descripcion:"En vigor desde el 16 de noviembre de 2027: incluye el costo de garantías en efectivo (TIIE de Fondeo) y en publicidad se utiliza el CAT de publicidad (percentil 66).",
+    incluyeGarantia:true };
+  return {
+    clave:"c21_2009", nombre:"Circular 21/2009 (texto previo a la Circular 14/2026)",
+    descripcion:"Régimen aplicable hasta el 15 de noviembre de 2027. La Circular 14/2026 entra en vigor el 16 de noviembre de 2027; se muestra el CAT reformado como comparativo para la transición.",
+    incluyeGarantia:false };
+}
+
+// --- fechas en UTC para evitar desfases de zona horaria
+const aFecha = iso => { const [a,m,d] = iso.split("-").map(Number); return new Date(Date.UTC(a,m-1,d)); };
+const aISO = f => f.toISOString().slice(0,10);
+function sumarMeses(f, meses) {
+  const a = f.getUTCFullYear(), m = f.getUTCMonth() + meses, d = f.getUTCDate();
+  const ultimo = new Date(Date.UTC(a, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(a, m, Math.min(d, ultimo)));
+}
+function fechaPago(inicioISO, per, k) {
+  const ini = aFecha(inicioISO);
+  const meses = {mensual:1,bimestral:2,trimestral:3,semestral:6,anual:12};
+  if (per in meses) return aISO(sumarMeses(ini, meses[per]*k));
+  if (per === "quincenal") { const b = sumarMeses(ini, Math.floor(k/2)); return aISO(k%2 ? new Date(b.getTime()+15*864e5) : b); }
+  return aISO(new Date(ini.getTime() + PERIODICIDADES[per][2]*k*864e5));
+}
+
+function derivados(p) {
+  p.tasaAplicable = p.tipo_tasa === "variable" ? p.tasa_referencia + p.sobretasa : p.tasa_anual;
+  p.comisionApertura = r2(p.monto*p.comision_apertura_pct/100 + p.comision_apertura_monto);
+  p.garantia = r2(p.monto*p.garantia_pct/100 + p.garantia_monto);
+  p.cargosNoFin = p.otras_comisiones_iniciales + (p.comision_apertura_financiada ? 0 : p.comisionApertura)
+                + (p.seguro_prima_unica_financiada ? 0 : p.seguro_prima_unica);
+}
+
+function validar(p) {
+  if (!(p.monto > 0)) throw new ErrorCAT("El monto del crédito debe ser mayor a cero.");
+  if (!(p.plazo_pagos >= 1 && p.plazo_pagos <= 1200) || !Number.isInteger(p.plazo_pagos)) throw new ErrorCAT("El número de pagos debe ser un entero entre 1 y 1,200.");
+  if (!(p.periodicidad in PERIODICIDADES)) throw new ErrorCAT("Periodicidad no reconocida.");
+  if (p.tasaAplicable < 0) throw new ErrorCAT("La tasa de interés no puede ser negativa.");
+  const campos = ["comision_apertura_pct","comision_apertura_monto","otras_comisiones_iniciales","comision_administracion","seguro_prima_unica","seguro_prima_periodica","seguro_opcional_periodico","garantia_pct","garantia_monto","tiie_fondeo","rendimiento_garantia","iva","tasa_moratoria","tasa_anual","tasa_referencia","sobretasa"];
+  if (campos.some(c => !Number.isFinite(p[c]))) throw new ErrorCAT("Revise los datos capturados: hay valores no numéricos.");
+  if (campos.some(c => p[c] < 0)) throw new ErrorCAT("Comisiones, seguros, garantías y tasas no pueden ser negativos.");
+  if (p.monto - p.cargosNoFin <= 0) throw new ErrorCAT("Las comisiones y primas iniciales no pueden igualar o superar el monto del crédito.");
+}
+
+function tablaAmortizacion(p) {
+  const [porAnio, diasPer] = PERIODICIDADES[p.periodicidad];
+  const tasaPer = p.tasaAplicable/100 * diasPer / p.base_dias;
+  let principal = p.monto + (p.comision_apertura_financiada ? p.comisionApertura : 0) + (p.seguro_prima_unica_financiada ? p.seguro_prima_unica : 0);
+  const n = p.plazo_pagos;
+  let cuota = null;
+  if (p.amortizacion === "pagos_fijos") cuota = r2(tasaPer === 0 ? principal/n : principal*tasaPer/(1 - Math.pow(1+tasaPer, -n)));
+  const capConst = r2(principal/n);
+  const tasaGar = Math.max(p.tiie_fondeo - p.rendimiento_garantia, 0)/100;
+  const costoGar = r2(p.garantia * tasaGar * diasPer / p.base_dias_tiie);
+  const iva = p.iva/100;
+  const filas = [];
+  let saldo = r2(principal);
+  for (let k = 1; k <= n; k++) {
+    const interes = r2(saldo*tasaPer);
+    let capital = k === n ? saldo : (cuota !== null ? r2(cuota - interes) : capConst);
+    capital = Math.min(capital, saldo);
+    const saldoFin = r2(saldo - capital);
+    const ivaInt = p.iva_intereses ? r2(interes*iva) : 0;
+    const com = p.comision_administracion, ivaCom = r2(com*iva), seg = p.seguro_prima_periodica;
+    const pagoCat = r2(capital + interes + com + seg);
+    filas.push({numero:k, fecha:fechaPago(p.fecha_inicio, p.periodicidad, k), t:k/porAnio, saldo_inicial:saldo,
+      capital, interes, iva_interes:ivaInt, comision:com, iva_comision:ivaCom, seguro:seg,
+      seguro_opcional:p.seguro_opcional_periodico, costo_garantia:costoGar, pago_cat:pagoCat,
+      pago_total:r2(pagoCat + ivaInt + ivaCom + p.seguro_opcional_periodico), saldo_final:saldoFin});
+    saldo = saldoFin;
+  }
+  return filas;
+}
+
+function flujosCAT(p, filas, conGarantia) {
+  const f = [[0, p.monto - p.cargosNoFin]];
+  for (const x of filas) f.push([x.t, -(x.pago_cat + (conGarantia ? x.costo_garantia : 0))]);
+  return f;
+}
+const vpn = (f, i) => f.reduce((s, [t, m]) => s + m/Math.pow(1+i, t), 0);
+function resolverCAT(f) {
+  let bajo = -0.9999, alto = 1, fb = vpn(f, bajo);
+  while (vpn(f, alto)*fb > 0) { alto *= 2; if (alto > 1e7) throw new ErrorCAT("No fue posible resolver la ecuación del CAT con los datos proporcionados."); }
+  let i = 0;
+  for (let it = 0; it < 200; it++) {
+    i = (bajo + alto)/2; const fi = vpn(f, i);
+    if (Math.abs(fi) < 1e-9 || alto - bajo < 1e-13) break;
+    if (fi*fb > 0) { bajo = i; fb = fi; } else alto = i;
+  }
+  return i;
+}
+
+function calcularCAT(p) {
+  derivados(p); validar(p);
+  const reg = regimen(p.fecha_calculo);
+  const filas = tablaAmortizacion(p);
+  const hayGar = p.garantia > 0 && p.tiie_fondeo > p.rendimiento_garantia;
+  const iCon = resolverCAT(flujosCAT(p, filas, true)), iSin = resolverCAT(flujosCAT(p, filas, false));
+  const iOf = reg.incluyeGarantia ? iCon : iSin;
+  const porAnio = PERIODICIDADES[p.periodicidad][0];
+  const tot = {};
+  for (const k of ["capital","interes","iva_interes","comision","iva_comision","seguro","seguro_opcional","costo_garantia","pago_cat","pago_total"])
+    tot[k] = r2(filas.reduce((s, x) => s + x[k], 0));
+  const ivaIni = r2((p.otras_comisiones_iniciales + p.comisionApertura)*p.iva/100);
+  const total = r2(tot.pago_total + (p.comision_apertura_financiada ? 0 : p.comisionApertura)
+    + (p.seguro_prima_unica_financiada ? 0 : p.seguro_prima_unica) + p.otras_comisiones_iniciales + ivaIni);
+  const cat = redondearCAT(iOf);
+  let leyenda = `CAT ${cat.toFixed(1)}% sin IVA. Para fines informativos y de comparación.`;
+  if (reg.incluyeGarantia && hayGar) leyenda = `CAT ${cat.toFixed(1)}% sin IVA. ${LEYENDA_GARANTIA}. Para fines informativos y de comparación.`;
+  const adv = [];
+  if (p.tipo_tasa === "variable") adv.push("Tasa variable: el CAT se calcula con el valor de la tasa de referencia vigente a la fecha de cálculo; debe indicarse la referencia, la sobretasa y que el CAT puede variar.");
+  if (p.seguro_opcional_periodico > 0) adv.push("Los seguros opcionales no forman parte del CAT; se incluyen sólo en el monto total a pagar.");
+  if (p.garantia > 0 && !hayGar) adv.push("La garantía en efectivo no genera costo para el CAT porque el rendimiento pagado es igual o mayor a la TIIE de Fondeo.");
+  if (p.garantia > 0 && p.tiie_fondeo === 0) adv.push("Capture la TIIE de Fondeo vigente a la fecha de cálculo para valuar la garantía en efectivo.");
+  if (!reg.incluyeGarantia && hayGar) adv.push(`A partir del 16-nov-2027 el CAT deberá incluir el costo de la garantía en efectivo (CAT reformado: ${redondearCAT(iCon).toFixed(1)}%).`);
+  return { reg, cat, catExacto:iOf*100, catCon:redondearCAT(iCon), catSin:redondearCAT(iSin), hayGar, garantia:p.garantia,
+    leyenda, tasa:p.tasaAplicable, tasaEfectiva:(Math.pow(1 + p.tasaAplicable/100/porAnio, porAnio) - 1)*100,
+    comisionApertura:p.comisionApertura, ivaIni, entregado:r2(p.monto - p.cargosNoFin), principal:filas[0].saldo_inicial,
+    pagoPeriodico:filas[0].pago_total, total, tot, filas, adv };
+}
+
+// --- CAT de publicidad
+function percentil(valores, q, metodo) {
+  if (!valores.length) throw new ErrorCAT("No hay valores de CAT para calcular el percentil.");
+  const d = [...valores].sort((a, b) => a - b);
+  if (metodo === "interpolacion") {
+    const pos = (d.length - 1)*q/100, b = Math.floor(pos), a = Math.min(b + 1, d.length - 1);
+    return d[b] + (d[a] - d[b])*(pos - b);
+  }
+  return d[Math.max(1, Math.ceil(q/100*d.length)) - 1];
+}
+function leerCATs(texto) {
+  const regs = [];
+  for (let ren of texto.replace(/\r/g, "").split("\n")) {
+    ren = ren.trim(); if (!ren) continue;
+    const partes = ren.replace(/;/g, ",").replace(/\t/g, ",").split(",").map(x => x.trim().replace(/[%$\s]/g, ""));
+    const cat = Number(partes[0]); if (partes[0] === "" || !Number.isFinite(cat)) continue;
+    const m = partes.length > 1 && partes[1] !== "" ? Number(partes[1]) : null;
+    regs.push([cat, Number.isFinite(m) && m > 0 ? m : null]);
+  }
+  return regs;
+}
+function catPublicidad(regs, fecha, origen, metodo, hayGar, vd, vh) {
+  if (!regs.length) throw new ErrorCAT("Capture al menos un CAT.");
+  const cats = regs.map(r => r[0]);
+  if (cats.some(c => c < 0)) throw new ErrorCAT("Los valores de CAT no pueden ser negativos.");
+  const n = cats.length, p66 = percentil(cats, 66, metodo), prom = cats.reduce((s, c) => s + c, 0)/n;
+  const cm = regs.filter(r => r[1]);
+  const pond = cm.length ? cm.reduce((s, [c, m]) => s + c*m, 0)/cm.reduce((s, r) => s + r[1], 0) : null;
+  const obs = [];
+  if (origen === "otorgados" && n < MIN_CONTRATOS) obs.push(`Con ${n} contratos (menos de ${MIN_CONTRATOS}) en el semestre, el CAT de publicidad debe estimarse con el percentil 66 de los créditos que se espera otorgar en los siguientes seis meses (proyección).`);
+  if (origen === "proyeccion" && n >= MIN_CONTRATOS) obs.push(`Se capturó una proyección con ${n} registros; si en el último semestre se otorgaron ${MIN_CONTRATOS} o más contratos, debe usarse la distribución real de esos contratos.`);
+  const reg = regimen(fecha);
+  const valor = redondearCAT(p66/100);
+  let vig = "";
+  if (vd && vh) { if (vh < vd) throw new ErrorCAT("La vigencia final de la oferta no puede ser anterior a la inicial."); vig = ` Vigencia de la oferta: del ${fmtF(vd)} al ${fmtF(vh)}.`; }
+  else obs.push("Indique el periodo de vigencia de la oferta: la publicidad debe precisarlo.");
+  const gar = hayGar ? ` ${LEYENDA_GARANTIA}.` : "";
+  const nueva = `CAT de publicidad ${valor.toFixed(1)}% sin IVA.${gar} Para fines informativos y de comparación. Fecha de cálculo: ${fmtF(fecha)}.${vig}`;
+  const previa = `CAT PROMEDIO ${redondearCAT((pond ?? prom)/100).toFixed(1)}% sin IVA. Para fines informativos y de comparación. Fecha de cálculo: ${fmtF(fecha)}.${vig}`;
+  // histograma
+  const mn = Math.min(...cats), mx = Math.max(...cats), bins = 20, ancho = (mx - mn)/bins || 1, conteo = Array(bins).fill(0);
+  cats.forEach(v => conteo[Math.min(Math.floor((v - mn)/ancho), bins - 1)]++);
+  const tope = Math.max(...conteo) || 1;
+  return { reg, n, origen, p66, valor, prom, pond, mn, mx, nueva, previa,
+    vigente: reg.clave === "c14_2026" ? nueva : previa, obs,
+    hist: conteo.map((c, b) => ({desde: mn + ancho*b, conteo: c, altura: c/tope*100})) };
+}
+
+// --- Disposiciones
+function requisitos(ent, fecha) {
+  const reforma = fecha >= FECHA_REFORMA, u = ENTIDADES[ent].usuario, r = [];
+  const B = "Banxico — Circular 21/2009", B14 = "Banxico — Circular 14/2026 (modifica la Circular 21/2009)", L = "LTOSF", C = "CONDUSEF — disposiciones de transparencia y sanas prácticas aplicables";
+  const add = (g, req, det, f, nuevo = false, aplica = true) => r.push({g, req, det, f, nuevo, aplica, vigente: !nuevo || reforma});
+  let g = "1. Cálculo del CAT";
+  add(g, "Ecuación de equivalencia financiera", "Igualar el valor presente de las disposiciones con el de los pagos, con el tiempo en años y fracciones de año; el CAT es la tasa anual efectiva resultante.", B);
+  add(g, "Expresión del CAT", "Porcentaje anual con un decimal y sin IVA.", B);
+  add(g, "Intereses ordinarios", "Incluir los intereses ordinarios con la tasa pactada. Si la tasa es variable, usar el valor de la referencia vigente a la fecha de cálculo.", B);
+  add(g, "Comisiones", "Incluir comisiones por contratación, apertura, disposición, administración, preoriginación o equivalentes, aun cuando se financien dentro del crédito.", B14, true);
+  add(g, "Seguros obligatorios", "Incluir las primas de seguros que se exijan para contratar o mantener el crédito, aun financiadas. Los seguros opcionales no forman parte del CAT.", B14, true);
+  add(g, "Costo de garantías en efectivo", `Incluir los intereses que el monto depositado como garantía generaría a la TIIE de Fondeo, menos el rendimiento que la entidad pague por mantenerlo (aplica, p. ej., al ahorro o garantía líquida exigida al ${u}).`, B14, true);
+  add(g, "Conceptos excluidos", "IVA, intereses moratorios, comisiones por incumplimiento y seguros opcionales.", B);
+  g = "2. Publicación y difusión del CAT";
+  add(g, "CAT en publicidad (régimen previo)", "Mostrar 'CAT PROMEDIO' con la leyenda 'sin IVA', 'Para fines informativos y de comparación', fecha de cálculo y vigencia de la oferta.", B, false, !reforma);
+  add(g, "CAT de publicidad (percentil 66)", "La cifra anunciada es el percentil 66 del CAT de los contratos del último semestre (si fueron 100 o más); con menos de 100, el percentil 66 proyectado para los siguientes seis meses. La palabra 'de publicidad' sigue a 'CAT'.", B14, true);
+  add(g, "Leyenda 'sin IVA'", "Inmediatamente después del valor del CAT.", B14, true);
+  add(g, "Leyenda de garantía en efectivo", `Cuando se exija garantía en efectivo: '${LEYENDA_GARANTIA}', inmediatamente después del valor numérico del CAT.`, B14, true);
+  add(g, "Vigencia de la oferta", "La publicidad debe precisar el periodo de vigencia de la oferta.", B14, true);
+  add(g, "Prominencia", "El CAT debe destacarse en forma notoria, con la misma o mayor visibilidad que la tasa de interés.", B);
+  add(g, "CAT individual en carátula, contrato y estado de cuenta", `Informar al ${u} el CAT del crédito específico (no el de publicidad) en la oferta vinculante, la carátula, el contrato y los estados de cuenta.`, `${B} · ${L}`);
+  add(g, "Simulador y página de internet", "Poner a disposición del público el CAT y la información de comisiones de cada producto en sucursales y en la página de internet de la entidad.", `${L} · ${C}`);
+  g = "3. Transparencia ante el usuario (CONDUSEF)";
+  add(g, "Registro de contratos de adhesión (RECA)", "Registrar los modelos de contrato de adhesión y su carátula antes de ofrecerlos; publicar el número de registro en el contrato.", C);
+  add(g, "Carátula del contrato", "CAT, tasa de interés anual ordinaria y moratoria (indicando si es fija o variable), monto o línea de crédito, plazo, monto total a pagar o mínimo, comisiones relevantes, seguros y advertencias.", C);
+  add(g, "Advertencias en carátula", "Incumplir tus obligaciones te puede generar comisiones e intereses moratorios. Contratar créditos que excedan tu capacidad de pago afecta tu historial crediticio. El avalista, obligado solidario o coacreditado responderá como obligado principal frente a la entidad.", C);
+  add(g, "Tabla de amortización", `Entregar al ${u} la tabla de amortización con fechas, capital, intereses, IVA, comisiones y saldo insoluto.`, C);
+  add(g, "Estados de cuenta", "Incluir CAT, tasa, comisiones cobradas en el periodo, saldo, fecha límite de pago y datos de la Unidad Especializada (UNE).", C);
+  add(g, "Unidad Especializada de Atención a Usuarios (UNE)", "Publicar domicilio, teléfono y correo de la UNE y los datos de contacto de la CONDUSEF.", C);
+  add(g, "Publicidad veraz", "La publicidad no debe inducir a error; debe incluir el CAT, la tasa y la referencia a requisitos de contratación y comisiones.", C);
+  add(g, "Registro de Prestadores de Servicios Financieros (SIPRES)", "Mantener actualizada la información de la entidad en el SIPRES.", C);
+  g = "4. Comisiones";
+  add(g, "Registro y notificación de comisiones", `Informar las comisiones (y sus modificaciones) a la autoridad competente antes de cobrarlas y darlas a conocer al ${u} con la anticipación que fije la disposición aplicable.`, L);
+  add(g, "Prohibición de comisiones no pactadas", "No cobrar comisiones que no estén en el contrato ni por conceptos no permitidos (p. ej., dos comisiones por un mismo hecho generador).", L);
+  if (ent === "socap") add("5. Específico SOCAP", "Operación sólo con socios", "El crédito se otorga a socios; el ahorro o la parte social exigidos como garantía deben valuarse en el CAT como garantía en efectivo a partir del 16-nov-2027.", "LRASCAP · " + B14, true);
+  else if (ent === "sofom_enr") add("5. Específico SOFOM E.N.R.", "Supervisión de CONDUSEF", "Mantener el registro vigente ante CONDUSEF y atender la supervisión de transparencia, RECA, UNE y publicidad.", C);
+  else add("5. Específico SOFOM E.R.", "Supervisión de CNBV", "Además de CONDUSEF, la CNBV supervisa como entidad regulada; aplican sus disposiciones prudenciales.", "LGOAAC");
+  return r;
+}
+
+/* =========================================================================
+   Interfaz
+   ========================================================================= */
+const $ = s => document.querySelector(s);
+document.querySelectorAll("nav.pestanas button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav.pestanas button").forEach(x => x.classList.toggle("activa", x === b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("activa", s.id === b.dataset.p));
+});
+
+const fsim = $("#fsim");
+for (const [k, e] of Object.entries(ENTIDADES)) { fsim.entidad.add(new Option(e.nombre, k)); $("#disp-entidad").add(new Option(e.corto, k)); }
+for (const k of Object.keys(PERIODICIDADES)) fsim.periodicidad.add(new Option(k[0].toUpperCase() + k.slice(1), k, false, k === "mensual"));
+fsim.fecha_calculo.value = fsim.fecha_inicio.value = hoyISO();
+$("#fpub").fecha_calculo.value = $("#disp-fecha").value = hoyISO();
+fsim.addEventListener("reset", () => setTimeout(() => { fsim.fecha_calculo.value = fsim.fecha_inicio.value = hoyISO(); $("#rsim").innerHTML = ""; }));
+
+const NUMS = ["monto","plazo_pagos","tasa_anual","tasa_referencia","sobretasa","tasa_moratoria","base_dias","iva","comision_apertura_pct","comision_apertura_monto","otras_comisiones_iniciales","comision_administracion","seguro_prima_unica","seguro_prima_periodica","seguro_opcional_periodico","garantia_pct","garantia_monto","tiie_fondeo","rendimiento_garantia","base_dias_tiie"];
+const CHECKS = ["iva_intereses","comision_apertura_financiada","seguro_prima_unica_financiada"];
+function leerForm() {
+  const p = {};
+  for (const n of NUMS) { const v = fsim[n].value.trim(); p[n] = v === "" ? 0 : Number(v); }
+  for (const n of CHECKS) p[n] = fsim[n].checked;
+  for (const n of ["entidad","producto","periodicidad","amortizacion","tipo_tasa"]) p[n] = fsim[n].value;
+  p.fecha_calculo = fsim.fecha_calculo.value || hoyISO();
+  p.fecha_inicio = fsim.fecha_inicio.value || hoyISO();
+  return p;
+}
+
+let ultimo = null;
+fsim.addEventListener("submit", ev => {
+  ev.preventDefault();
+  const p = leerForm();
+  try { ultimo = {p, r: calcularCAT(p)}; $("#rsim").innerHTML = pintarSim(p, ultimo.r); }
+  catch (e) { if (!(e instanceof ErrorCAT)) throw e; $("#rsim").innerHTML = `<div class="aviso error">${esc(e.message)}</div>`; }
+});
+
+function pintarSim(p, r) {
+  const ent = ENTIDADES[p.entidad], nuevo = r.reg.clave === "c14_2026";
+  const si = '<span class="p si">Sí</span>', no = '<span class="p no">No</span>';
+  let h = `<div class="aviso ${nuevo ? "ok" : "info"}"><strong>Régimen aplicado:</strong> ${r.reg.nombre}. ${r.reg.descripcion}</div>
+  <div class="tarjetas">
+    <div class="tarjeta dest"><div class="et">CAT sin IVA</div><div class="v g">${r.cat.toFixed(1)}%</div><div class="n">Exacto: ${r.catExacto.toFixed(4)}%</div></div>
+    <div class="tarjeta"><div class="et">Tasa anual ${p.tipo_tasa}</div><div class="v">${fmtP(r.tasa)}</div><div class="n">Efectiva: ${fmtP(r.tasaEfectiva)}</div></div>
+    <div class="tarjeta"><div class="et">Pago del periodo (con IVA)</div><div class="v">${fmt$(r.pagoPeriodico)}</div><div class="n">${p.plazo_pagos} pagos ${PLURAL[p.periodicidad]}</div></div>
+    <div class="tarjeta"><div class="et">Monto total a pagar</div><div class="v">${fmt$(r.total)}</div><div class="n">Incluye IVA y cargos iniciales</div></div>
+    ${r.garantia > 0 ? `<div class="tarjeta"><div class="et">CAT con / sin garantía</div><div class="v">${r.catCon.toFixed(1)}% / ${r.catSin.toFixed(1)}%</div><div class="n">Garantía: ${fmt$(r.garantia)}</div></div>` : ""}
+  </div>
+  <div class="leyenda">${esc(r.leyenda)}</div>
+  ${r.adv.map(a => `<div class="aviso info">${esc(a)}</div>`).join("")}
+  <div class="dos"><div>
+    <h3>Integración del CAT</h3>
+    <table><tr><th>Concepto</th><th class="num">Importe</th><th>¿En el CAT?</th></tr>
+      <tr><td>Monto del crédito</td><td class="num">${fmt$(p.monto)}</td><td>Disposición</td></tr>
+      <tr><td>Monto neto entregado</td><td class="num">${fmt$(r.entregado)}</td><td>Disposición (t = 0)</td></tr>
+      <tr><td>Comisión por apertura</td><td class="num">${fmt$(r.comisionApertura)}</td><td>${si}${p.comision_apertura_financiada ? " financiada" : ""}</td></tr>
+      <tr><td>Otras comisiones iniciales</td><td class="num">${fmt$(p.otras_comisiones_iniciales)}</td><td>${si}</td></tr>
+      <tr><td>Intereses ordinarios</td><td class="num">${fmt$(r.tot.interes)}</td><td>${si}</td></tr>
+      <tr><td>Comisiones de administración</td><td class="num">${fmt$(r.tot.comision)}</td><td>${si}</td></tr>
+      <tr><td>Seguros obligatorios</td><td class="num">${fmt$(r.tot.seguro + p.seguro_prima_unica)}</td><td>${si}${p.seguro_prima_unica_financiada ? " prima única financiada" : ""}</td></tr>
+      <tr><td>Costo de garantía en efectivo (TIIE de Fondeo)</td><td class="num">${fmt$(r.tot.costo_garantia)}</td><td>${nuevo ? si : '<span class="p med">Desde 16-nov-2027</span>'}</td></tr>
+      <tr><td>Seguros opcionales</td><td class="num">${fmt$(r.tot.seguro_opcional)}</td><td>${no}</td></tr>
+      <tr><td>IVA de intereses y comisiones</td><td class="num">${fmt$(r.tot.iva_interes + r.tot.iva_comision + r.ivaIni)}</td><td>${no}</td></tr>
+      <tr><td>Intereses moratorios (${fmtP(p.tasa_moratoria)})</td><td class="num">—</td><td>${no}</td></tr>
+    </table></div><div>
+    <h3>Carátula (vista previa)</h3>
+    <table><tr><th colspan="2">${esc(ent.nombre)} — ${esc(p.producto)}</th></tr>
+      <tr><td><strong>CAT (Costo Anual Total)</strong></td><td><strong>${r.cat.toFixed(1)}% sin IVA</strong>${r.hayGar && nuevo ? `<br><small>${LEYENDA_GARANTIA}</small>` : ""}<br><small>Para fines informativos y de comparación</small></td></tr>
+      <tr><td>Tasa de interés anual ordinaria</td><td>${fmtP(r.tasa)} ${p.tipo_tasa}${p.tipo_tasa === "variable" ? ` (referencia ${p.tasa_referencia}% + ${p.sobretasa} pts)` : ""}</td></tr>
+      <tr><td>Tasa de interés moratoria anual</td><td>${fmtP(p.tasa_moratoria)}</td></tr>
+      <tr><td>Monto del crédito</td><td>${fmt$(p.monto)}</td></tr>
+      <tr><td>Monto total a pagar</td><td>${fmt$(r.total)}</td></tr>
+      <tr><td>Plazo</td><td>${p.plazo_pagos} pagos ${PLURAL[p.periodicidad]}</td></tr>
+      <tr><td>Comisiones relevantes</td><td>Apertura: ${fmt$(r.comisionApertura)} + IVA${p.comision_administracion > 0 ? `<br>Administración: ${fmt$(p.comision_administracion)} por periodo + IVA` : ""}</td></tr>
+      <tr><td>Fecha de cálculo del CAT</td><td>${fmtF(p.fecha_calculo)}</td></tr>
+      <tr><td colspan="2"><small><strong>Advertencias:</strong> Incumplir tus obligaciones te puede generar comisiones e intereses moratorios. Contratar créditos que excedan tu capacidad de pago afecta tu historial crediticio. El avalista, obligado solidario o coacreditado responderá como obligado principal frente a la entidad financiera.</small></td></tr>
+      <tr><td colspan="2"><small>Registro de contrato de adhesión (RECA): ______ · UNE: ______ · CONDUSEF: www.condusef.gob.mx</small></td></tr>
+    </table></div></div>
+  <div class="acciones"><h3 style="margin:0">Tabla de amortización</h3>
+    <button class="boton sec chico no-imprimir" type="button" onclick="exportarCSV()">Exportar CSV</button>
+    <button class="boton sec chico no-imprimir" type="button" onclick="window.print()">Imprimir</button></div>
+  <div class="desplaza"><table><tr><th class="num">#</th><th>Fecha</th><th class="num">Saldo inicial</th><th class="num">Capital</th><th class="num">Interés</th><th class="num">IVA interés</th><th class="num">Comisión</th><th class="num">IVA comisión</th><th class="num">Seguro oblig.</th><th class="num">Costo garantía</th><th class="num">Pago (base CAT)</th><th class="num">Pago total</th><th class="num">Saldo final</th></tr>`;
+  for (const f of r.filas) h += `<tr><td class="num">${f.numero}</td><td>${fmtF(f.fecha)}</td>${["saldo_inicial","capital","interes","iva_interes","comision","iva_comision","seguro","costo_garantia","pago_cat","pago_total","saldo_final"].map(k => `<td class="num">${fmt$(f[k])}</td>`).join("")}</tr>`;
+  h += `<tr class="total"><td colspan="3">Totales</td>${["capital","interes","iva_interes","comision","iva_comision","seguro","costo_garantia","pago_cat","pago_total"].map(k => `<td class="num">${fmt$(r.tot[k])}</td>`).join("")}<td></td></tr></table></div>
+  <details><summary>Metodología del cálculo</summary>
+    <p>Σ A<sub>j</sub>/(1+i)<sup>t<sub>j</sub></sup> = Σ B<sub>k</sub>/(1+i)<sup>s<sub>k</sub></sup>, donde A son las disposiciones (monto neto entregado en t = 0), B los pagos del acreditado sin IVA (capital, intereses, comisiones, seguros obligatorios y, conforme a la Circular 14/2026, el costo de la garantía en efectivo), y t, s el tiempo en años (número de periodo ÷ pagos por año). Interés del periodo = saldo × tasa anual × días del periodo ÷ base. Costo de la garantía por periodo = garantía × (TIIE de Fondeo − rendimiento pagado) × días del periodo ÷ base TIIE. El CAT es la tasa anual efectiva i, redondeada a un decimal.</p>
+  </details>`;
+  return h;
+}
+
+function descargar(nombre, texto) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + texto], {type: "text/csv;charset=utf-8"}));
+  a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportarCSV() {
+  if (!ultimo) return;
+  const {p, r} = ultimo, q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const cols = ["numero","fecha","saldo_inicial","capital","interes","iva_interes","comision","iva_comision","seguro","seguro_opcional","costo_garantia","pago_cat","pago_total","saldo_final"];
+  const l = [["Producto", p.producto], ["Régimen", r.reg.nombre], ["CAT (%) sin IVA", r.cat.toFixed(1)], ["Leyenda", r.leyenda], [], cols];
+  r.filas.forEach(f => l.push(cols.map(c => f[c])));
+  descargar("simulacion_cat.csv", l.map(x => x.map(q).join(",")).join("\r\n"));
+}
+
+// --- Publicidad
+$("#ejemplo").onclick = () => {
+  let s = 7; const azar = () => (s = (s*16807) % 2147483647)/2147483647;
+  $("#fpub").cats.value = Array.from({length: 130}, () => `${(35 + azar()*40).toFixed(1)},${Math.round(10000 + azar()*90000)}`).join("\n");
+};
+$("#fpub").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = ev.target;
+  try {
+    let texto = f.cats.value;
+    if (f.archivo.files.length) texto = await f.archivo.files[0].text();
+    const r = catPublicidad(leerCATs(texto), f.fecha_calculo.value || hoyISO(), f.origen.value, f.metodo.value,
+      f.garantia.checked, f.vigencia_desde.value, f.vigencia_hasta.value);
+    $("#rpub").innerHTML = pintarPub(r);
+  } catch (e) { if (!(e instanceof ErrorCAT)) throw e; $("#rpub").innerHTML = `<div class="aviso error">${esc(e.message)}</div>`; }
+});
+function pintarPub(r) {
+  return `<div class="aviso info" style="margin-top:16px"><strong>Régimen a la fecha de cálculo:</strong> ${r.reg.nombre}.</div>
+  ${r.obs.map(o => `<div class="aviso error">${esc(o)}</div>`).join("")}
+  <div class="tarjetas">
+    <div class="tarjeta dest"><div class="et">CAT de publicidad (P66)</div><div class="v g">${r.valor.toFixed(1)}%</div></div>
+    <div class="tarjeta"><div class="et">Contratos / registros</div><div class="v">${r.n.toLocaleString("es-MX")}</div><div class="n">${r.origen === "proyeccion" ? "Proyección" : "Otorgados"}</div></div>
+    <div class="tarjeta"><div class="et">CAT promedio simple</div><div class="v">${r.prom.toFixed(1)}%</div></div>
+    ${r.pond !== null ? `<div class="tarjeta"><div class="et">CAT promedio ponderado</div><div class="v">${r.pond.toFixed(1)}%</div></div>` : ""}
+    <div class="tarjeta"><div class="et">Mínimo / máximo</div><div class="v">${r.mn.toFixed(1)}% / ${r.mx.toFixed(1)}%</div></div>
+  </div>
+  <h3>Leyenda para publicidad vigente</h3><div class="leyenda">${esc(r.vigente)}</div>
+  ${r.reg.clave !== "c14_2026" ? `<h3>Leyenda a partir del 16/11/2027</h3><div class="leyenda sec">${esc(r.nueva)}</div>` : ""}
+  <h3>Distribución del CAT</h3>
+  <div class="hist">${r.hist.map(b => `<div class="${b.desde <= r.p66 ? "v" : ""}" style="height:${b.altura}%" title="desde ${b.desde.toFixed(1)}%: ${b.conteo}"></div>`).join("")}</div>
+  <div class="hist-et"><span>${r.mn.toFixed(1)}%</span><span>P66 = ${r.p66.toFixed(2)}%</span><span>${r.mx.toFixed(1)}%</span></div>`;
+}
+
+// --- Disposiciones
+function pintarDisp() {
+  const ent = $("#disp-entidad").value, fecha = $("#disp-fecha").value || hoyISO(), e = ENTIDADES[ent], reg = regimen(fecha);
+  $("#disp-desc").textContent = `${e.nombre} · ${e.ley} · ${e.supervisor}`;
+  let h = `<div class="aviso info"><strong>${reg.nombre}.</strong> ${reg.descripcion}</div>
+  <div class="aviso error">Lista de verificación de referencia. Antes de usarla como evidencia de cumplimiento, contrástela con el texto vigente de la Circular 21/2009 compilada (Banxico), la Circular 14/2026 publicada en el DOF y las disposiciones de la CONDUSEF aplicables a su tipo de entidad.</div>
+  <table><tr><th>Grupo</th><th>Requisito</th><th>Detalle</th><th>Fuente</th><th>Estatus</th></tr>`;
+  for (const r of requisitos(ent, fecha)) {
+    const est = !r.aplica ? '<span class="p med">Sustituido</span>' : r.nuevo && !r.vigente ? '<span class="p med">Desde 16/11/2027</span>' : r.nuevo ? '<span class="p si">Vigente (nuevo)</span>' : '<span class="p si">Vigente</span>';
+    h += `<tr${r.aplica ? "" : ' style="opacity:.55"'}><td>${r.g}</td><td><strong>${r.req}</strong></td><td>${esc(r.det)}</td><td><small>${r.f}</small></td><td>${est}</td></tr>`;
+  }
+  $("#rdisp").innerHTML = h + "</table>";
+}
+$("#disp-entidad").onchange = $("#disp-fecha").onchange = pintarDisp;
+pintarDisp();
+</script>
+</body>
+</html>
