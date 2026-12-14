@@ -14,7 +14,7 @@ from . import consultas
 from .database import Base, engine, get_db
 from .plantillas import templates
 from .riesgo.provisionamiento import calcular_provisionamiento
-from .routers import catalogos, consultas as consultas_router, procesos, reportes
+from .routers import catalogos, consultas as consultas_router, procesos, reportes, transparencia
 
 Base.metadata.create_all(bind=engine)
 
@@ -25,6 +25,7 @@ app.include_router(catalogos.router)
 app.include_router(consultas_router.router)
 app.include_router(procesos.router)
 app.include_router(reportes.router)
+app.include_router(transparencia.router)
 
 
 @app.get("/")

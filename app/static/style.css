@@ -40,7 +40,7 @@ body {
 }
 .sidebar a:hover, .sidebar a.activo { background: var(--azul-claro); }
 
-.contenido { flex: 1; padding: 24px 30px; max-width: 1200px; }
+.contenido { flex: 1; padding: 24px 30px; max-width: 1200px; min-width: 0; }
 
 h2.titulo { margin: 0 0 4px; font-size: 21px; color: var(--azul); }
 p.descripcion { margin: 0 0 18px; color: #5a6a7c; }
@@ -116,6 +116,26 @@ pre.errores { background: #fff; border: 1px solid var(--borde); border-radius: 6
 
 .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 @media (max-width: 900px) { .dos-columnas { grid-template-columns: 1fr; } }
+
+.rejilla-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.rejilla-form fieldset { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 10px 14px 4px; margin: 0; }
+.rejilla-form legend { font-weight: 600; color: var(--azul); font-size: 13px; padding: 0 4px; }
+.rejilla-form label { display: block; font-size: 12px; color: #46586c; margin-bottom: 9px; }
+.rejilla-form label input, .rejilla-form label select { display: block; width: 100%; margin-top: 3px; }
+.rejilla-form label.casilla input, .formulario label.casilla input { display: inline; width: auto; margin: 0 5px 0 0; }
+.formulario.ancho { max-width: none; margin-bottom: 18px; }
+textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--borde); border-radius: 6px; font: 13px monospace; }
+.tarjeta.destacada { border: 2px solid var(--azul-claro); }
+.tarjeta .valor.grande { font-size: 30px; }
+.tarjeta .nota { font-size: 11.5px; color: #6b7a8c; margin-top: 3px; }
+.leyenda-cat { background: #fff; border-left: 5px solid var(--azul); padding: 12px 16px; font-size: 16px; font-weight: 600; margin: 6px 0 16px; border-radius: 4px; }
+.leyenda-cat.secundaria { border-left-color: var(--acento); font-size: 14px; }
+.tabla-desplazable { overflow-x: auto; }
+table.datos.caratula td { vertical-align: top; }
+.histograma .bin.verde { background: var(--acento); }
+p.ayuda { font-size: 12px; color: #6b7a8c; margin: 0 0 9px; }
+details.metodologia { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+details.metodologia summary { cursor: pointer; font-weight: 600; color: var(--azul); }
 
 @media print {
   .sidebar, .acciones, form.filtros, .no-imprimir { display: none !important; }

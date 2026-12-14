@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block titulo %}Simulador del CAT{% endblock %}
+{% block contenido %}
+<h2 class="titulo">Simulador del CAT — créditos a plazo fijo</h2>
+<p class="descripcion">
+  Circular 21/2009 de Banxico modificada por la Circular 14/2026 (en vigor el {{ fecha_reforma.strftime('%d/%m/%Y') }}).
+  El régimen se determina con la <strong>fecha de cálculo</strong>. Se supone pago oportuno: no se consideran
+  moratorios ni cargos por atraso o pago anticipado (num. 5.1 a).
+</p>
+
+{% if error %}<div class="aviso error">{{ error }}</div>{% endif %}
+
+<form method="get" action="/transparencia/cat" class="no-imprimir">
+  <input type="hidden" name="calcular" value="1">
+  <div class="rejilla-form">
+    <fieldset>
+      <legend>Entidad y producto</legend>
+      <label>Tipo de entidad
+        <select name="entidad">
+          {% for clave, e in entidades.items() %}<option value="{{ clave }}" {% if datos.entidad == clave %}selected{% endif %}>{{ e.nombre }}</option>{% endfor %}
+        </select></label>
+      <label>Producto Específico <input type="text" name="producto" value="{{ datos.producto }}"></label>
+      <label>Fecha de cálculo <input type="date" name="fecha_calculo" value="{{ datos.fecha_calculo }}"></label>
+      <label>Fecha de disposición <input type="date" name="fecha_inicio" value="{{ datos.fecha_inicio }}"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Condiciones del crédito</legend>
+      <label>Monto del crédito ($) <input type="number" step="0.01" min="0" name="monto" value="{{ datos.monto }}" required></label>
+      <label>Periodicidad de pago (num. 5.1 f)
+        <select name="periodicidad">
+          {% for clave, p in periodicidades.items() %}<option value="{{ clave }}" {% if datos.periodicidad == clave %}selected{% endif %}>{{ p[2] }}</option>{% endfor %}
+        </select></label>
+      <label>Número de pagos <input type="number" min="1" max="1200" name="plazo_pagos" value="{{ datos.plazo_pagos }}"></label>
+      <label>Plazo en días (sólo un solo pago) <input type="number" min="1" max="3650" name="plazo_dias" value="{{ datos.plazo_dias }}"></label>
+      <label>Amortización
+        <select name="amortizacion">
+          <option value="pagos_fijos" {% if datos.amortizacion == 'pagos_fijos' %}selected{% endif %}>Pagos fijos (francés)</option>
+          <option value="capital_constante" {% if datos.amortizacion == 'capital_constante' %}selected{% endif %}>Capital constante (alemán)</option>
+        </select></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tasa de interés ordinaria (sin IVA)</legend>
+      <label>Tipo de tasa
+        <select name="tipo_tasa">
+          <option value="fija" {% if datos.tipo_tasa == 'fija' %}selected{% endif %}>Fija</option>
+          <option value="variable" {% if datos.tipo_tasa == 'variable' %}selected{% endif %}>Variable (referencia + sobretasa)</option>
+        </select></label>
+      <label>Tasa anual fija (%) <input type="number" step="0.0001" min="0" name="tasa_anual" value="{{ datos.tasa_anual }}"></label>
+      <label>Referencia a la fecha de cálculo (%) <input type="number" step="0.0001" min="0" name="tasa_referencia" value="{{ datos.tasa_referencia }}"></label>
+      <label>Sobretasa (puntos) <input type="number" step="0.0001" min="0" name="sobretasa" value="{{ datos.sobretasa }}"></label>
+      <label>Base de días
+        <select name="base_dias">
+          <option value="360" {% if datos.base_dias == '360' %}selected{% endif %}>360</option>
+          <option value="365" {% if datos.base_dias == '365' %}selected{% endif %}>365</option>
+        </select></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Comisiones y costos exigidos (sin IVA)</legend>
+      <label>Apertura (% del monto) <input type="number" step="0.0001" min="0" name="comision_apertura_pct" value="{{ datos.comision_apertura_pct }}"></label>
+      <label>Apertura (monto fijo $) <input type="number" step="0.01" min="0" name="comision_apertura_monto" value="{{ datos.comision_apertura_monto }}"></label>
+      <label class="casilla"><input type="checkbox" name="comision_apertura_financiada" value="1" {% if datos.comision_apertura_financiada %}checked{% endif %}> Apertura financiada (num. 4.2 a)</label>
+      <label>Otras comisiones y costos a la firma ($) <input type="number" step="0.01" min="0" name="otras_comisiones_iniciales" value="{{ datos.otras_comisiones_iniciales }}" title="Contratación, preoriginación, disposición, investigación, gastos exigidos"></label>
+      <label class="casilla"><input type="checkbox" name="otros_costos_financiados" value="1" {% if datos.otros_costos_financiados %}checked{% endif %}> Otros costos financiados</label>
+      <label>Administración por periodo ($) <input type="number" step="0.01" min="0" name="comision_administracion" value="{{ datos.comision_administracion }}"></label>
+      <label>IVA (%) <input type="number" step="0.01" min="0" name="iva" value="{{ datos.iva }}"></label>
+      <label class="casilla"><input type="checkbox" name="iva_intereses" value="1" {% if datos.iva_intereses %}checked{% endif %}> Intereses gravados con IVA</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Seguros (num. 5.1 g)</legend>
+      <label>Prima única obligatoria ($) <input type="number" step="0.01" min="0" name="seguro_prima_unica" value="{{ datos.seguro_prima_unica }}"></label>
+      <label class="casilla"><input type="checkbox" name="seguro_prima_unica_financiada" value="1" {% if datos.seguro_prima_unica_financiada %}checked{% endif %}> Prima única financiada</label>
+      <label>Prima obligatoria por periodo ($) <input type="number" step="0.01" min="0" name="seguro_prima_periodica" value="{{ datos.seguro_prima_periodica }}"></label>
+      <label>Seguro opcional por periodo ($) <input type="number" step="0.01" min="0" name="seguro_opcional_periodico" value="{{ datos.seguro_opcional_periodico }}" title="No forma parte del CAT"></label>
+      <p class="ayuda">Si el cliente aporta la cotización de otra aseguradora, capture esa prima.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Garantía en efectivo (num. 4.2 d Bis)</legend>
+      <label>Garantía (% del monto) <input type="number" step="0.0001" min="0" name="garantia_pct" value="{{ datos.garantia_pct }}"></label>
+      <label>Garantía (monto fijo $) <input type="number" step="0.01" min="0" name="garantia_monto" value="{{ datos.garantia_monto }}"></label>
+      <label>TIIE de Fondeo, DOF más reciente (%) <input type="number" step="0.0001" min="0" name="tiie_fondeo" value="{{ datos.tiie_fondeo }}"></label>
+      <label>Rendimiento que paga la entidad (%) <input type="number" step="0.0001" min="0" name="rendimiento_garantia" value="{{ datos.rendimiento_garantia }}"></label>
+      <label>Periodos que se mantiene (0 = todo el plazo) <input type="number" min="0" name="garantia_periodos" value="{{ datos.garantia_periodos }}"></label>
+    </fieldset>
+  </div>
+  <div class="acciones">
+    <button class="boton" type="submit">Calcular CAT</button>
+    <a class="boton secundario" href="/transparencia/cat">Restablecer</a>
+  </div>
+</form>
+
+{% if resultado %}
+<div class="aviso {% if resultado.regimen.clave == 'c14_2026' %}exito{% else %}info{% endif %}">
+  <strong>Régimen aplicado:</strong> {{ resultado.regimen.nombre }}. {{ resultado.regimen.descripcion }}
+</div>
+
+<div class="tarjetas">
+  <div class="tarjeta destacada">
+    <div class="etiqueta">CAT Sin IVA</div>
+    <div class="valor grande">{{ '%.1f' % resultado.cat }}%</div>
+    <div class="nota">Exacto: {{ '%.4f' % resultado.cat_exacto }}%</div>
+  </div>
+  <div class="tarjeta">
+    <div class="etiqueta">Tasa anual {{ datos.tipo_tasa }}</div>
+    <div class="valor">{{ resultado.tasa_aplicable | pct }}</div>
+    <div class="nota">Efectiva: {{ resultado.tasa_efectiva | pct }}</div>
+  </div>
+  <div class="tarjeta">
+    <div class="etiqueta">Pago del periodo (con IVA)</div>
+    <div class="valor">{{ resultado.pago_periodico | moneda }}</div>
+    <div class="nota">{% if datos.periodicidad == 'pago_unico' %}Un pago a {{ datos.plazo_dias }} días{% else %}{{ datos.plazo_pagos }} pagos {{ periodicidades[datos.periodicidad][3] }}{% endif %}</div>
+  </div>
+  <div class="tarjeta">
+    <div class="etiqueta">Monto total a pagar</div>
+    <div class="valor">{{ resultado.monto_total_pagar | moneda }}</div>
+    <div class="nota">Con IVA y cargos a la firma (num. 6)</div>
+  </div>
+  {% if resultado.garantia > 0 %}
+  <div class="tarjeta">
+    <div class="etiqueta">CAT con / sin garantía</div>
+    <div class="valor">{{ '%.1f' % resultado.cat_con_garantia }}% / {{ '%.1f' % resultado.cat_sin_garantia }}%</div>
+    <div class="nota">Garantía {{ resultado.garantia | moneda }} · TIIE F. {{ datos.tiie_fondeo }}%</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="leyenda-cat">{{ resultado.leyenda_cat }}</div>
+{% for a in resultado.advertencias %}<div class="aviso info">{{ a }}</div>{% endfor %}
+
+<div class="dos-columnas">
+  <div>
+    <h3>Cómo sube el CAT capa por capa</h3>
+    <table class="datos">
+      <tr><th>Capa</th><th class="num">CAT Sin IVA</th><th class="num">Aumento</th></tr>
+      {% for c in resultado.capas %}
+      <tr><td>{{ c.capa }}</td><td class="num">{{ '%.1f' % c.cat }}%</td>
+          <td class="num">{% if not loop.first %}+{{ '%.1f' % (c.cat_exacto - resultado.capas[loop.index0 - 1].cat_exacto) }} pts{% else %}—{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    <h3>Integración del CAT</h3>
+    <table class="datos">
+      <tr><th>Concepto</th><th class="num">Importe</th><th>¿En el CAT?</th></tr>
+      <tr><td>Monto del crédito</td><td class="num">{{ datos.monto | float | moneda }}</td><td>Disposición (t = 0)</td></tr>
+      <tr><td>Cargos financiados</td><td class="num">{{ resultado.cargos_financiados | moneda }}</td><td>Se suman a la disposición y se registran como pago a la firma</td></tr>
+      <tr><td>Monto neto recibido</td><td class="num">{{ resultado.monto_entregado | moneda }}</td><td>—</td></tr>
+      <tr><td>Comisión por apertura</td><td class="num">{{ resultado.comision_apertura | moneda }}</td><td><span class="pastilla ok">Sí</span></td></tr>
+      <tr><td>Otras comisiones y costos exigidos</td><td class="num">{{ datos.otras_comisiones_iniciales | float | moneda }}</td><td><span class="pastilla ok">Sí</span></td></tr>
+      <tr><td>Intereses ordinarios</td><td class="num">{{ resultado.totales.interes | moneda }}</td><td><span class="pastilla ok">Sí</span></td></tr>
+      <tr><td>Comisiones de administración</td><td class="num">{{ resultado.totales.comision | moneda }}</td><td><span class="pastilla ok">Sí</span></td></tr>
+      <tr><td>Seguros obligatorios</td><td class="num">{{ (resultado.totales.seguro + (datos.seguro_prima_unica | float)) | moneda }}</td><td><span class="pastilla ok">Sí</span></td></tr>
+      <tr><td>Costo de la garantía en efectivo</td><td class="num">{{ resultado.totales.costo_garantia | moneda }}</td>
+          <td>{% if resultado.regimen.clave == 'c14_2026' %}<span class="pastilla ok">Sí</span>{% else %}<span class="pastilla medio">Desde 16-nov-2027</span>{% endif %}</td></tr>
+      <tr><td>Seguros opcionales</td><td class="num">{{ resultado.totales.seguro_opcional | moneda }}</td><td><span class="pastilla mal">No</span></td></tr>
+      <tr><td>IVA</td><td class="num">{{ (resultado.totales.iva_interes + resultado.totales.iva_comision + resultado.iva_iniciales) | moneda }}</td><td><span class="pastilla mal">No</span></td></tr>
+      <tr><td>Moratorios, pago tardío o anticipado</td><td class="num">—</td><td><span class="pastilla mal">No (5.1 a)</span></td></tr>
+    </table>
+  </div>
+  <div>
+    <h3>Carátula (vista previa)</h3>
+    <table class="datos caratula">
+      <tr><th colspan="2">{{ entidad.nombre }} — {{ datos.producto }}</th></tr>
+      <tr><td><strong>CAT (Costo Anual Total)</strong></td><td><strong>{{ '%.1f' % resultado.cat }}% Sin IVA</strong>{% if resultado.garantia_exigida and resultado.regimen.clave == 'c14_2026' %}<br><small>El CAT refleja el costo asociado a la garantía en efectivo exigida</small>{% endif %}<br><small>Para fines informativos y de comparación</small></td></tr>
+      <tr><td>Tasa de interés anual ordinaria</td><td>{{ resultado.tasa_aplicable | pct }} {{ datos.tipo_tasa }}{% if datos.tipo_tasa == 'variable' %} (referencia {{ datos.tasa_referencia }}% + {{ datos.sobretasa }} pts){% endif %}</td></tr>
+      <tr><td>Monto del crédito</td><td>{{ datos.monto | float | moneda }}</td></tr>
+      <tr><td>Monto total a pagar</td><td>{{ resultado.monto_total_pagar | moneda }}</td></tr>
+      <tr><td>Plazo</td><td>{% if datos.periodicidad == 'pago_unico' %}{{ datos.plazo_dias }} días, un solo pago{% else %}{{ datos.plazo_pagos }} pagos {{ periodicidades[datos.periodicidad][3] }}{% endif %}</td></tr>
+      <tr><td>Comisiones relevantes</td><td>Apertura: {{ resultado.comision_apertura | moneda }} + IVA{% if (datos.comision_administracion | float) > 0 %}<br>Administración: {{ datos.comision_administracion | float | moneda }} por periodo + IVA{% endif %}</td></tr>
+      {% if resultado.garantia > 0 %}<tr><td>Garantía en efectivo</td><td>{{ resultado.garantia | moneda }}</td></tr>{% endif %}
+      <tr><td>Fecha de cálculo del CAT</td><td>{{ datos.fecha_calculo }}</td></tr>
+      <tr><td colspan="2"><small>Registro de contrato de adhesión (RECA): ______ · UNE: ______ · CONDUSEF: www.condusef.gob.mx</small></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="acciones">
+  <h3 style="margin:0">Tabla de pagos</h3>
+  <a class="boton secundario chico" href="/transparencia/cat?{{ consulta }}&formato=csv">Exportar CSV</a>
+  <button class="boton secundario chico" onclick="window.print()">Imprimir</button>
+</div>
+<div class="tabla-desplazable">
+<table class="datos">
+  <tr>
+    <th class="num">#</th><th>Fecha</th><th class="num">Saldo inicial</th><th class="num">Capital</th>
+    <th class="num">Interés</th><th class="num">IVA interés</th><th class="num">Comisión</th><th class="num">IVA comisión</th>
+    <th class="num">Seguro oblig.</th><th class="num">Costo garantía</th><th class="num">Pago (base CAT)</th>
+    <th class="num">Pago total</th><th class="num">Saldo final</th>
+  </tr>
+  {% for f in resultado.filas %}
+  <tr>
+    <td class="num">{{ f.numero }}</td><td>{{ f.fecha.strftime('%d/%m/%Y') }}</td>
+    <td class="num">{{ f.saldo_inicial | moneda }}</td><td class="num">{{ f.capital | moneda }}</td>
+    <td class="num">{{ f.interes | moneda }}</td><td class="num">{{ f.iva_interes | moneda }}</td>
+    <td class="num">{{ f.comision | moneda }}</td><td class="num">{{ f.iva_comision | moneda }}</td>
+    <td class="num">{{ f.seguro | moneda }}</td><td class="num">{{ f.costo_garantia | moneda }}</td>
+    <td class="num">{{ f.pago_cat | moneda }}</td><td class="num">{{ f.pago_total | moneda }}</td>
+    <td class="num">{{ f.saldo_final | moneda }}</td>
+  </tr>
+  {% endfor %}
+  <tr class="total">
+    <td colspan="3">Totales</td>
+    <td class="num">{{ resultado.totales.capital | moneda }}</td><td class="num">{{ resultado.totales.interes | moneda }}</td>
+    <td class="num">{{ resultado.totales.iva_interes | moneda }}</td><td class="num">{{ resultado.totales.comision | moneda }}</td>
+    <td class="num">{{ resultado.totales.iva_comision | moneda }}</td><td class="num">{{ resultado.totales.seguro | moneda }}</td>
+    <td class="num">{{ resultado.totales.costo_garantia | moneda }}</td><td class="num">{{ resultado.totales.pago_cat | moneda }}</td>
+    <td class="num">{{ resultado.totales.pago_total | moneda }}</td><td></td>
+  </tr>
+</table>
+</div>
+
+<details class="metodologia">
+  <summary>Metodología del cálculo</summary>
+  <p>Σ A<sub>j</sub>/(1+CAT)<sup>t<sub>j</sub></sup> = Σ B<sub>k</sub>/(1+CAT)<sup>s<sub>k</sub></sup> (num. 4.1). A<sub>0</sub> = monto +
+  lo financiado; en t = 0 se registra como pago todo cargo exigido a la firma (4.2 a). B<sub>k</sub> = capital + intereses +
+  comisiones + seguros obligatorios + costo de la garantía en efectivo, sin IVA. Tiempo: periodo ÷ periodos por año
+  (5.1 f); un solo pago: días ÷ 360. Garantía por periodo = garantía × (TIIE de Fondeo − rendimiento) ÷ periodos por año
+  (capitalización simple, misma periodicidad; 4.2 d Bis). El CAT se redondea a un decimal (7 ii).</p>
+</details>
+{% endif %}
+{% endblock %}

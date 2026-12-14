@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador del CAT — SOFOMES y SOCAPS (Circular 14/2026)</title>
+<style>
+:root{--azul:#14406e;--azul2:#1d5a9a;--verde:#0e7c61;--fondo:#f4f6f9;--borde:#d8dee7;--texto:#23303e;--rojo:#b3392f;--ambar:#b07a1f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:14.5px}
+header{background:var(--azul);color:#fff;padding:16px 28px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:12.5px;color:#c3d4e8}
+nav.pestanas{display:flex;gap:4px;padding:0 28px;background:var(--azul)}
+nav.pestanas button{background:transparent;border:0;color:#d5e2f1;padding:10px 16px;font-size:14px;cursor:pointer;border-radius:6px 6px 0 0}
+nav.pestanas button.activa{background:var(--fondo);color:var(--azul);font-weight:600}
+main{padding:22px 28px;max-width:1250px;margin:0 auto}
+section{display:none}section.activa{display:block}
+h2{color:var(--azul);font-size:20px;margin:0 0 4px}h3{color:var(--azul);font-size:16px;margin:18px 0 8px}
+p.desc{color:#5a6a7c;margin:0 0 16px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:14px}
+fieldset{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:10px 14px 4px;margin:0}
+legend{font-weight:600;color:var(--azul);font-size:13px;padding:0 4px}
+label{display:block;font-size:12px;color:#46586c;margin-bottom:9px}
+label input,label select{display:block;width:100%;margin-top:3px}
+label.casilla input{display:inline;width:auto;margin:0 5px 0 0}
+input,select,textarea{padding:7px 9px;border:1px solid var(--borde);border-radius:6px;font-size:13.5px;background:#fff;color:var(--texto)}
+textarea{width:100%;font:13px monospace}
+.boton{background:var(--azul2);color:#fff;border:0;padding:8px 16px;border-radius:6px;font-size:14px;cursor:pointer}
+.boton:hover{background:var(--azul)}.boton.sec{background:#fff;color:var(--azul);border:1px solid var(--borde)}.boton.chico{padding:4px 10px;font-size:12.5px}
+.acciones{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.aviso{padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:13.5px}
+.aviso.ok{background:#e2f2ec;color:#0c5c47;border:1px solid #b5ddd0}.aviso.error{background:#f9e5e2;color:#83291f;border:1px solid #eac4bf}.aviso.info{background:#e6eef8;color:#1d4977;border:1px solid #c4d7ec}
+.tarjetas{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:12px 16px;min-width:170px;flex:1}
+.tarjeta.dest{border:2px solid var(--azul2)}
+.tarjeta .et{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#6b7a8c}
+.tarjeta .v{font-size:21px;font-weight:600;color:var(--azul);margin-top:4px}.tarjeta .v.g{font-size:30px}
+.tarjeta .n{font-size:11.5px;color:#6b7a8c;margin-top:3px}
+.leyenda{background:#fff;border-left:5px solid var(--azul);padding:12px 16px;font-size:16px;font-weight:600;margin:6px 0 16px;border-radius:4px}
+.leyenda.sec{border-left-color:var(--verde);font-size:14px}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}@media(max-width:900px){.dos{grid-template-columns:1fr}}
+.desplaza{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--borde);margin:8px 0 18px}
+th{background:#eaeff5;text-align:left;padding:7px 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#46586c}
+td{padding:6px 9px;border-top:1px solid #edf0f4;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:700;background:#f2f5f9;border-top:2px solid var(--borde)}
+.p{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+.p.si{background:#e2f2ec;color:#0c5c47}.p.no{background:#f9e5e2;color:#83291f}.p.med{background:#f7edd8;color:#7c5410}
+.hist{display:flex;align-items:flex-end;gap:2px;height:140px;margin:10px 0 4px}
+.hist div{flex:1;background:var(--azul2);border-radius:2px 2px 0 0;min-height:1px}.hist div.v{background:var(--verde)}
+.hist-et{display:flex;justify-content:space-between;font-size:11.5px;color:#6b7a8c}
+details{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:10px 14px;font-size:13px}
+summary{cursor:pointer;font-weight:600;color:var(--azul)}
+footer{font-size:12px;color:#6b7a8c;padding:16px 28px 30px;max-width:1250px;margin:0 auto}
+@media print{header nav,nav.pestanas,.no-imprimir{display:none!important}body{background:#fff}main{padding:0}}
+</style>
+<style>
+.ayuda{font-size:12px;color:#6b7a8c;margin:0 0 9px}
+.ejemplos{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px;font-size:12.5px;color:#46586c}
+table.capas td.num{width:120px}
+.barra{height:10px;background:var(--azul2);border-radius:3px}
+nav.pestanas{overflow-x:auto}nav.pestanas button{white-space:nowrap}
+@media(max-width:600px){header,nav.pestanas,main,footer{padding-left:14px;padding-right:14px}nav.pestanas button{padding:10px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulador del Costo Anual Total (CAT) — SOFOMES y SOCAPS</h1>
+  <p>Circular 21/2009 de Banco de México modificada por la Circular 14/2026 (DOF 13/11/2026, en vigor el 16/11/2027) · Transparencia CONDUSEF · Sin cargos moratorios (pago oportuno, num. 5.1 a)</p>
+</header>
+<nav class="pestanas no-imprimir">
+  <button data-p="sim" class="activa">CAT plazo fijo</button>
+  <button data-p="rev">CAT crédito revolvente</button>
+  <button data-p="pub">CAT de publicidad</button>
+  <button data-p="disp">Disposiciones Banxico / CONDUSEF</button>
+</nav>
+
+<main>
+<!-- ======================= PLAZO FIJO ======================= -->
+<section id="sim" class="activa">
+  <h2>Simulador del CAT — créditos a plazo fijo</h2>
+  <p class="desc">El régimen se determina con la <strong>fecha de cálculo</strong>: antes del 16/11/2027, Circular 21/2009 previa; desde esa fecha, la reforma de la Circular 14/2026. Se supone pago oportuno: no se consideran moratorios ni cargos por atraso o pago anticipado (num. 5.1 a).</p>
+  <div class="ejemplos no-imprimir">Ejemplos del taller y del Excel:
+    <button class="boton sec chico" type="button" data-ej="base">Caso base 26.8%</button>
+    <button class="boton sec chico" type="button" data-ej="capas">Capas 35.9% (lámina 17)</button>
+    <button class="boton sec chico" type="button" data-ej="garliq">Hoja «garantia liq»</button>
+    <button class="boton sec chico" type="button" data-ej="unico1">Un solo pago 180 días</button>
+    <button class="boton sec chico" type="button" data-ej="unico2">Un solo pago con garantía</button>
+    <button class="boton sec chico" type="button" data-ej="dias30">10,000 → 10,300 en 30 días</button>
+  </div>
+  <form id="fsim" class="no-imprimir">
+    <div class="rejilla">
+      <fieldset><legend>Entidad y producto</legend>
+        <label>Tipo de entidad<select name="entidad"></select></label>
+        <label>Producto Específico<input name="producto" value="Crédito personal"></label>
+        <label>Fecha de cálculo<input type="date" name="fecha_calculo"></label>
+        <label>Fecha de disposición<input type="date" name="fecha_inicio"></label>
+      </fieldset>
+      <fieldset><legend>Condiciones del crédito</legend>
+        <label>Monto del crédito ($)<input type="number" step="0.01" min="0" name="monto" value="50000"></label>
+        <label>Periodicidad de pago (num. 5.1 f)<select name="periodicidad"></select></label>
+        <label>Número de pagos<input type="number" min="1" max="1200" name="plazo_pagos" value="12"></label>
+        <label>Plazo en días (sólo un solo pago)<input type="number" min="1" max="3650" name="plazo_dias" value="30"></label>
+        <label>Amortización<select name="amortizacion"><option value="pagos_fijos">Pagos fijos (francés)</option><option value="capital_constante">Capital constante (alemán)</option></select></label>
+      </fieldset>
+      <fieldset><legend>Tasa de interés ordinaria (sin IVA)</legend>
+        <label>Tipo de tasa<select name="tipo_tasa"><option value="fija">Fija</option><option value="variable">Variable (referencia + sobretasa)</option></select></label>
+        <label>Tasa anual fija (%)<input type="number" step="0.0001" min="0" name="tasa_anual" value="24"></label>
+        <label>Referencia a la fecha de cálculo (%)<input type="number" step="0.0001" min="0" name="tasa_referencia"></label>
+        <label>Sobretasa (puntos)<input type="number" step="0.0001" min="0" name="sobretasa"></label>
+        <label>Base de días<select name="base_dias"><option>360</option><option>365</option></select></label>
+      </fieldset>
+      <fieldset><legend>Comisiones y costos exigidos (sin IVA)</legend>
+        <label>Apertura (% del monto)<input type="number" step="0.0001" min="0" name="comision_apertura_pct" value="2"></label>
+        <label>Apertura (monto fijo $)<input type="number" step="0.01" min="0" name="comision_apertura_monto" value="0"></label>
+        <label class="casilla"><input type="checkbox" name="comision_apertura_financiada"> Apertura financiada (num. 4.2 a)</label>
+        <label>Otras comisiones y costos a la firma ($)<input type="number" step="0.01" min="0" name="otras_comisiones_iniciales" value="0"></label>
+        <label class="casilla"><input type="checkbox" name="otros_costos_financiados"> Otros costos financiados</label>
+        <label>Administración por periodo ($)<input type="number" step="0.01" min="0" name="comision_administracion" value="0"></label>
+        <label>IVA (%)<input type="number" step="0.01" min="0" name="iva" value="16"></label>
+        <label class="casilla"><input type="checkbox" name="iva_intereses" checked> Intereses gravados con IVA</label>
+      </fieldset>
+      <fieldset><legend>Seguros (num. 5.1 g)</legend>
+        <label>Prima única obligatoria ($)<input type="number" step="0.01" min="0" name="seguro_prima_unica" value="0"></label>
+        <label class="casilla"><input type="checkbox" name="seguro_prima_unica_financiada"> Prima única financiada</label>
+        <label>Prima obligatoria por periodo ($)<input type="number" step="0.01" min="0" name="seguro_prima_periodica" value="45"></label>
+        <label>Seguro opcional por periodo ($)<input type="number" step="0.01" min="0" name="seguro_opcional_periodico" value="0"></label>
+        <p class="ayuda">Si el cliente aporta la cotización de otra aseguradora, capture esa prima. El seguro opcional no entra al CAT.</p>
+      </fieldset>
+      <fieldset><legend>Garantía en efectivo (num. 4.2 d Bis)</legend>
+        <label>Garantía (% del monto)<input type="number" step="0.0001" min="0" name="garantia_pct" value="10"></label>
+        <label>Garantía (monto fijo $)<input type="number" step="0.01" min="0" name="garantia_monto" value="0"></label>
+        <label>TIIE de Fondeo, DOF más reciente (%)<input type="number" step="0.0001" min="0" name="tiie_fondeo" value="6.25"></label>
+        <label>Rendimiento que paga la entidad (%)<input type="number" step="0.0001" min="0" name="rendimiento_garantia" value="0"></label>
+        <label>Periodos que se mantiene (0 = todo el plazo)<input type="number" min="0" name="garantia_periodos" value="0"></label>
+        <p class="ayuda">Costo por periodo = garantía × (TIIE de Fondeo − rendimiento) ÷ periodos por año; en un solo pago, × días/360.</p>
+      </fieldset>
+    </div>
+    <div class="acciones">
+      <button class="boton" type="submit">Calcular CAT</button>
+      <button class="boton sec" type="reset">Restablecer</button>
+    </div>
+  </form>
+  <div id="rsim"></div>
+</section>
+
+<!-- ======================= REVOLVENTE ======================= -->
+<section id="rev">
+  <h2>Simulador del CAT — créditos revolventes</h2>
+  <p class="desc">Líneas de crédito revolvente y tarjetas (num. 5.4). Supuestos: el cliente dispone de la <strong>línea total</strong>; la tasa, la metodología del <strong>Pago Mínimo</strong> y la línea son constantes; plazo de <strong>36 meses de 30 días</strong> con el saldo insoluto amortizado al final del tercer año; pago oportuno, sin moratorios ni cargos por atraso o sobregiro.</p>
+  <form id="frev" class="no-imprimir">
+    <div class="rejilla">
+      <fieldset><legend>Entidad y producto</legend>
+        <label>Tipo de entidad<select name="entidad"></select></label>
+        <label>Producto Específico<input name="producto" value="Línea de crédito revolvente"></label>
+        <label>Fecha de cálculo<input type="date" name="fecha_calculo"></label>
+        <label>Fecha de celebración del contrato<input type="date" name="fecha_inicio"></label>
+      </fieldset>
+      <fieldset><legend>Línea y tasa (sin IVA)</legend>
+        <label>Monto de la línea ($)<input type="number" step="0.01" min="0" name="linea" value="30000"></label>
+        <label>Tipo de tasa<select name="tipo_tasa"><option value="fija">Fija</option><option value="variable">Variable (referencia + sobretasa)</option></select></label>
+        <label>Tasa anual fija (%)<input type="number" step="0.0001" min="0" name="tasa_anual" value="45"></label>
+        <label>Referencia (%)<input type="number" step="0.0001" min="0" name="tasa_referencia"></label>
+        <label>Sobretasa (puntos)<input type="number" step="0.0001" min="0" name="sobretasa"></label>
+        <label>Base de días<select name="base_dias"><option>360</option><option>365</option></select></label>
+      </fieldset>
+      <fieldset><legend>Pago Mínimo (num. 5.4.1 iii)</legend>
+        <label>Metodología<select name="metodo_pago_minimo"></select></label>
+        <label>% del saldo insoluto<input type="number" step="0.01" min="0" name="pago_minimo_pct_saldo" value="5"></label>
+        <label>% de la línea (regla de tarjetas)<input type="number" step="0.01" min="0" name="pago_minimo_pct_linea" value="1.25"></label>
+        <label>IVA (%)<input type="number" step="0.01" min="0" name="iva" value="16"></label>
+        <label class="casilla"><input type="checkbox" name="iva_intereses" checked> Intereses gravados con IVA</label>
+      </fieldset>
+      <fieldset><legend>Comisiones del titular (sin IVA)</legend>
+        <label>Comisiones a la firma ($)<input type="number" step="0.01" min="0" name="comisiones_iniciales" value="0"></label>
+        <label>Comisión por administración ($)<input type="number" step="0.01" min="0" name="comision_administracion" value="800"></label>
+        <label>Periodicidad de la comisión<select name="periodicidad_administracion"><option value="anual">Anual (último día del mes del contrato)</option><option value="mensual">Mensual</option></select></label>
+        <p class="ayuda">Anual: se cobra con el pago de los meses 1, 13 y 25 (num. 5.4.1 iv). Sólo comisiones del titular, no de tarjetas adicionales.</p>
+      </fieldset>
+      <fieldset><legend>Seguros</legend>
+        <label>Seguro obligatorio mensual ($)<input type="number" step="0.01" min="0" name="seguro_mensual" value="30"></label>
+        <label>Seguro opcional mensual ($)<input type="number" step="0.01" min="0" name="seguro_opcional_mensual" value="0"></label>
+      </fieldset>
+      <fieldset><legend>Garantía en efectivo (num. 5.4.1 v)</legend>
+        <label>Garantía (% de la línea)<input type="number" step="0.0001" min="0" name="garantia_pct" value="0"></label>
+        <label>Garantía (monto fijo $)<input type="number" step="0.01" min="0" name="garantia_monto" value="0"></label>
+        <label>TIIE de Fondeo, DOF más reciente (%)<input type="number" step="0.0001" min="0" name="tiie_fondeo" value="6.25"></label>
+        <label>Rendimiento que paga la entidad (%)<input type="number" step="0.0001" min="0" name="rendimiento_garantia" value="0"></label>
+        <label>Meses hasta su devolución (0 = 36)<input type="number" min="0" name="garantia_meses" value="0"></label>
+      </fieldset>
+      <fieldset><legend>Horizonte</legend>
+        <label>Plazo de cálculo (meses)<input type="number" min="1" max="600" name="plazo_meses" value="36"></label>
+        <p class="ayuda">Regulatorio: 36 meses (num. 5.4.2). Otro valor sólo sirve como análisis de sensibilidad.</p>
+      </fieldset>
+    </div>
+    <div class="acciones"><button class="boton" type="submit">Calcular CAT</button><button class="boton sec" type="reset">Restablecer</button></div>
+  </form>
+  <div id="rrev"></div>
+</section>
+
+<!-- ======================= PUBLICIDAD ======================= -->
+<section id="pub">
+  <h2>CAT de publicidad (percentil 66)</h2>
+  <p class="desc">Numeral 5.2: con 100 o más contratos del Producto Específico en los seis meses previos (contados desde el último día del mes anterior), percentil 66 del CAT de Contrato de esos créditos; con menos de 100, percentil 66 de la distribución proyectada para los seis meses siguientes. Se excluyen créditos a empleados y personas relacionadas, reestructuras y promociones (5.2.3). Antes del 16/11/2027 se muestra el CAT PROMEDIO del régimen previo.</p>
+  <form id="fpub" class="no-imprimir">
+    <fieldset style="margin-bottom:14px">
+      <label>Un renglón por contrato o grupo: <code>cat,monto,cantidad,tipo</code>. Sólo <code>cat</code> es obligatorio. El CAT puede ir en % (41.3) o en decimal como en Excel (0.413). <code>tipo</code> marca exclusiones: <code>empleado</code>, <code>relacionada</code>, <code>reestructura</code>, <code>promocion</code>.
+        <textarea name="cats" rows="9" placeholder="0.278,60000,10&#10;0.294,50000,10&#10;0.31,25000,1,empleado"></textarea></label>
+      <div class="acciones">
+        <button class="boton sec chico" type="button" data-pub="mas100">Ejemplo Excel «+ 100» (120 contratos)</button>
+        <button class="boton sec chico" type="button" data-pub="menos100">Ejemplo Excel «-100» (proyección)</button>
+        <button class="boton sec chico" type="button" data-pub="taller">Ejercicio 2 del taller (12 contratos)</button>
+      </div>
+      <label>…o archivo CSV con las mismas columnas<input type="file" name="archivo" accept=".csv,.txt"></label>
+    </fieldset>
+    <div class="rejilla">
+      <label>Fecha de cálculo<input type="date" name="fecha_calculo"></label>
+      <label>Origen de los datos<select name="origen"><option value="otorgados">Contratos otorgados (seis meses previos)</option><option value="proyeccion">Proyección (seis meses siguientes)</option></select></label>
+      <label>Método del percentil<select name="metodo"><option value="interpolacion">Interpolación lineal (PERCENTIL.INC de Excel)</option><option value="rango_cercano">Rango más cercano</option></select></label>
+      <label>Vigencia de la oferta: desde<input type="date" name="vigencia_desde"></label>
+      <label>hasta<input type="date" name="vigencia_hasta"></label>
+      <label class="casilla" style="align-self:center"><input type="checkbox" name="garantia"> El producto exige garantía en efectivo</label>
+    </div>
+    <button class="boton" type="submit">Calcular</button>
+  </form>
+  <div id="rpub"></div>
+</section>
+
+<!-- ======================= DISPOSICIONES ======================= -->
+<section id="disp">
+  <h2>Disposiciones de cálculo, transparencia y publicación del CAT</h2>
+  <p class="desc" id="disp-desc"></p>
+  <div class="acciones no-imprimir">
+    <label style="margin:0">Tipo de entidad<select id="disp-entidad"></select></label>
+    <label style="margin:0">Fecha de referencia<input type="date" id="disp-fecha"></label>
+    <button class="boton sec" type="button" onclick="window.print()">Imprimir</button>
+  </div>
+  <div id="rdisp"></div>
+</section>
+</main>
+
+<footer>
+  Herramienta de apoyo elaborada con el texto de la Circular 14/2026 publicada en el DOF. Los requisitos de la CONDUSEF son una guía de referencia: contrástelos con las disposiciones de transparencia vigentes para cada tipo de entidad. La regla de Pago Mínimo de tarjetas y sus porcentajes son parámetros que deben verificarse con la normativa aplicable. Todos los cálculos se realizan en su navegador; no se envía información a ningún servidor.
+</footer>
+
+<script>
+"use strict";
+/* =========================================================================
+   Motor de cálculo del CAT — espejo de app/transparencia/cat.py
+   Σ A_j/(1+i)^t_j = Σ B_k/(1+i)^s_k  (t en años: periodo ÷ periodos por año; un solo pago: días/360)
+   ========================================================================= */
+const FECHA_REFORMA = "2027-11-16";
+const LEYENDA_GARANTIA = "El CAT refleja el costo asociado a la garantía en efectivo exigida";
+const MIN_CONTRATOS = 100;
+const PLAZO_REV = 36;
+const PERIODICIDADES = { // [periodos por año (5.1 f), días por periodo, etiqueta, plural]
+  semanal:[52,7,"Semanal","semanales"], decenal:[36,10,"Decenal","decenales"], catorcenal:[26,14,"Catorcenal","catorcenales"],
+  quincenal:[24,15,"Quincenal","quincenales"], "28_dias":[13,28,"Cada 28 días","de 28 días"], mensual:[12,30,"Mensual","mensuales"],
+  bimestral:[6,60,"Bimestral","bimestrales"], trimestral:[4,90,"Trimestral","trimestrales"], semestral:[2,180,"Semestral","semestrales"],
+  anual:[1,360,"Anual","anuales"], pago_unico:[0,0,"Un solo pago al vencimiento","único al vencimiento"]
+};
+const METODOS_PAGO_MINIMO = {
+  intereses_mas_capital:"Intereses + % del saldo insoluto (según contrato)",
+  tarjeta_13_2011:"Regla de tarjetas: mayor entre % del saldo + intereses + IVA y % de la línea",
+  solo_intereses:"Sólo intereses (saldo constante hasta el mes 36)"
+};
+const TIPOS_EXCLUIDOS = {
+  empleado:"Créditos a empleados", relacionada:"Créditos a personas relacionadas",
+  reestructura:"Financiamientos provenientes de reestructura", promocion:"Créditos originados por una promoción que mejora términos"
+};
+// <DISPOSICIONES> (generado con scripts/generar_simulador_html.py a partir de app/transparencia/disposiciones.py)
+const ENTIDADES = {"sofom_enr":{"nombre":"SOFOM Entidad No Regulada (SOFOM E.N.R.)","corto":"SOFOM E.N.R.","ley":"Ley General de Organizaciones y Actividades Auxiliares del Crédito (LGOAAC)","supervisor":"CONDUSEF (transparencia y usuarios) · CNBV (PLD/FT) · Banxico (CAT)","condusef":"Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","usuario":"cliente"},"sofom_er":{"nombre":"SOFOM Entidad Regulada (SOFOM E.R.)","corto":"SOFOM E.R.","ley":"Ley General de Organizaciones y Actividades Auxiliares del Crédito (LGOAAC)","supervisor":"CNBV (supervisión) · CONDUSEF (transparencia y usuarios) · Banxico (CAT)","condusef":"Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","usuario":"cliente"},"socap":{"nombre":"Sociedad Cooperativa de Ahorro y Préstamo (SOCAP)","corto":"SOCAP","ley":"Ley para Regular las Actividades de las Sociedades Cooperativas de Ahorro y Préstamo (LRASCAP)","supervisor":"CNBV (supervisión) · CONDUSEF (transparencia y usuarios) · Banxico (CAT)","condusef":"Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","usuario":"socio"}};
+const REQUISITOS = {"sofom_enr":{"antes":[{"grupo":"1. Alcance y definiciones","requisito":"Entidades obligadas","detalle":"La Circular 14/2026 nombra expresamente a las SOFOM reguladas y no reguladas y a las sociedades cooperativas de ahorro y préstamo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1 (Entidades)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"1. Alcance y definiciones","requisito":"Producto Específico","detalle":"Unidad sobre la que se calcula y publica el CAT: productos con un mismo nombre comercial o, en una campaña con mejores condiciones, el subconjunto de créditos al que aplica la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"1. Alcance y definiciones","requisito":"TIIE de Fondeo","detalle":"TIIE a plazo de un día hábil que publica Banxico (Circular 3/2012). Se usa para valuar las garantías en efectivo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Fórmula","detalle":"Igualar el valor presente de las disposiciones (Aj) con el de los pagos (Bk); el CAT es la tasa anual que resuelve la ecuación.","fuente":"Circ. 21/2009, num. 4.1","nuevo":false,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Costos financiados","detalle":"Lo que se financie para cubrir comisiones, seguros o cualquier costo exigido se suma a la disposición y se registra como pago en una sola exhibición a la firma (o cuando sea exigible de contado).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 a)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Comisiones","detalle":"Contratación, disposición, administración, preoriginación o equivalentes, aunque tengan otro nombre. Se usa el monto registrado ante la autoridad; puede ser menor o cero sólo si una promoción lo establece en el contrato.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 c) y párrafo tercero","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Garantías en efectivo","detalle":"Costo = intereses que el cliente obtendría invirtiendo la garantía a la TIIE de Fondeo publicada en el DOF más reciente, con capitalización simple y la misma periodicidad de pago del crédito, menos los rendimientos que la entidad pague. Considerar aumentos, disminuciones y extinción anticipada pactados.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 d Bis)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Exclusiones","detalle":"Deducciones fiscales del cliente y reducciones de tasa o comisiones por eventos fuera de su control (salvo el estado de cuenta de revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 j)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Pago oportuno (sin moratorios)","detalle":"Se supone que el cliente cumple oportunamente: no se consideran cargos por pago anticipado, pago tardío o incumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 a)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Valores no conocidos","detalle":"Estimarlos con elementos aprobados por el órgano interno, contratos de adhesión registrados, estudios de mercado y datos históricos; conservar la evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 c)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Cambios pactados","detalle":"Si los elementos varían en fechas conocidas, se consideran en la fecha pactada.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 e)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Periodos uniformes","detalle":"Año de 2 semestres, 4 trimestres, 12 meses, 13 periodos de 28 días, 24 quincenas, 26 catorcenas, 36 decenas o 52 semanas. Un solo pago al vencimiento: exponente = días ÷ 360.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 f)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Seguros obligatorios","detalle":"Estimar la prima con la información disponible; a solicitud del cliente, calcular el CAT con la cotización de la aseguradora que proponga (si cumple las características). Evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 g)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"Menos de 100 contratos","detalle":"Si en los seis meses previos (contados desde el último día del mes anterior) se originaron menos de 100 contratos del Producto Específico: percentil 66 de la distribución proyectada para los seis meses siguientes.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"100 contratos o más","detalle":"Percentil 66 de la distribución del CAT de Contrato de los créditos otorgados en esos seis meses. En promociones, se recalculan esos créditos con los términos promocionales.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.2","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"Contratos excluidos","detalle":"Créditos a empleados y personas relacionadas, reestructuras (aunque se documenten como nuevos) y créditos de promociones que mejoren condiciones (salvo 5.2.2).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.3","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"Evidencia","detalle":"Conservar cálculos, estimaciones y parámetros del CAT de publicidad durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.4","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"CAT promedio (régimen previo)","detalle":"Hasta el 15-nov-2027 se publica el CAT promedio con la leyenda 'Sin IVA', fecha de cálculo y vigencia.","fuente":"Circ. 21/2009 (texto previo)","nuevo":false,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Pago Mínimo, tasa y línea constantes","detalle":"La metodología del Pago Mínimo y la tasa son constantes; el monto total de la línea es constante durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iii)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Comisión por administración","detalle":"Monto y periodicidad registrados. Si es anual, se cobra cada año el último día del mes de celebración del contrato, constante tres años. Sólo comisiones del titular (no tarjetas adicionales).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iv)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Garantía en efectivo","detalle":"Costo constante tres años o el plazo menor pactado para su devolución.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 v)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Plazo","detalle":"36 meses de 30 días; el saldo insoluto se amortiza al final del último periodo del tercer año, aunque la línea tenga otro plazo o se renueve.","fuente":"Circ. 21/2009, num. 5.4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"CAT 0.0% en promociones","detalle":"Sólo si la promoción no cobra intereses y su acceso no tiene comisión. Si hay comisión por administración, indicar que no se considera en el cálculo del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Estado de cuenta","detalle":"Tasa y comisión por administración vigentes a la fecha de corte; en tarjetas con cuadro comparativo, CAT según la segmentación por clase de tarjeta y rango de línea que publique Banxico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.3","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Disposiciones a plazo fijo","detalle":"Cada disposición a plazo fijo se informa con el CAT de un crédito a plazo fijo al momento de disponer.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.4 y 5.4.3.5","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Tabla de amortización por disposición","detalle":"Entregar la tabla de amortización de cada disposición a plazo fijo (Circular 16/2007).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.5 i)","nuevo":true,"aplica":false,"vigente":false},{"grupo":"5. Información al público","requisito":"Un solo valor","detalle":"Mostrar el CAT como un solo valor, sin máximos ni mínimos.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 i)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Un decimal","detalle":"Expresar el CAT de forma notoria, en porcentaje, redondeado a un decimal.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 ii)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"«Sin IVA»","detalle":"Incorporar la leyenda «Sin IVA» inmediatamente después del valor numérico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iii)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"«de publicidad» y vigencia","detalle":"En publicidad, inmediatamente después de «CAT», la leyenda «de publicidad» y el periodo de vigencia de la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iv)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Leyenda de garantía en efectivo","detalle":"Si se exige garantía en efectivo: «El CAT refleja el costo asociado a la garantía en efectivo exigida», inmediatamente después del valor del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 v)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Ofertas preaprobadas o personalizadas","detalle":"Incluir el CAT específico de la oferta; si no se pueden determinar los seguros, el CAT de publicidad.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Publicidad de tarjetas de crédito","detalle":"Incluir también la tasa de interés ordinaria anual correspondiente al CAT de publicidad y la comisión por administración del producto.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Simuladores en internet o apps","detalle":"El CAT debe obtenerse con las características específicas del crédito simulado, sin omitir ningún elemento de costo del contrato (incluida la garantía en efectivo).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Monto total a pagar","detalle":"Incluir el monto total a pagar en la carátula de los contratos de adhesión (créditos distintos a revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 6","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Requerimientos de Banxico","detalle":"Entregar a Banco de México la información que requiera para verificar el cumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 8","nuevo":true,"aplica":true,"vigente":false},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Contratos de adhesión (RECA)","detalle":"Registrar el contrato de adhesión y su carátula antes de ofrecerlo; el CAT del contrato debe coincidir con la metodología de Banxico.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Carátula","detalle":"CAT, tasa de interés ordinaria (fija o variable), monto o línea, plazo, monto total a pagar, comisiones, seguros y advertencias.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Tabla de amortización","detalle":"Entregar al cliente la tabla de amortización con fechas, capital, intereses, IVA, comisiones y saldo.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Estados de cuenta","detalle":"Incluir CAT, tasa, comisiones del periodo, saldo, fecha límite de pago y datos de la Unidad Especializada (UNE).","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Registro de comisiones","detalle":"Registrar las comisiones y sus modificaciones ante la autoridad antes de cobrarlas; el CAT debe usar el monto registrado.","fuente":"LTOSF · Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"UNE y datos de CONDUSEF","detalle":"Publicar los datos de la Unidad Especializada y de la CONDUSEF.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Publicidad veraz","detalle":"No inducir a error; anunciar el CAT conforme al numeral 7.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R. · LTOSF","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"SIPRES","detalle":"Mantener actualizado el registro en el Sistema de Registro de Prestadores de Servicios Financieros.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true}],"despues":[{"grupo":"1. Alcance y definiciones","requisito":"Entidades obligadas","detalle":"La Circular 14/2026 nombra expresamente a las SOFOM reguladas y no reguladas y a las sociedades cooperativas de ahorro y préstamo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1 (Entidades)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"1. Alcance y definiciones","requisito":"Producto Específico","detalle":"Unidad sobre la que se calcula y publica el CAT: productos con un mismo nombre comercial o, en una campaña con mejores condiciones, el subconjunto de créditos al que aplica la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"1. Alcance y definiciones","requisito":"TIIE de Fondeo","detalle":"TIIE a plazo de un día hábil que publica Banxico (Circular 3/2012). Se usa para valuar las garantías en efectivo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Fórmula","detalle":"Igualar el valor presente de las disposiciones (Aj) con el de los pagos (Bk); el CAT es la tasa anual que resuelve la ecuación.","fuente":"Circ. 21/2009, num. 4.1","nuevo":false,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Costos financiados","detalle":"Lo que se financie para cubrir comisiones, seguros o cualquier costo exigido se suma a la disposición y se registra como pago en una sola exhibición a la firma (o cuando sea exigible de contado).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 a)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Comisiones","detalle":"Contratación, disposición, administración, preoriginación o equivalentes, aunque tengan otro nombre. Se usa el monto registrado ante la autoridad; puede ser menor o cero sólo si una promoción lo establece en el contrato.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 c) y párrafo tercero","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Garantías en efectivo","detalle":"Costo = intereses que el cliente obtendría invirtiendo la garantía a la TIIE de Fondeo publicada en el DOF más reciente, con capitalización simple y la misma periodicidad de pago del crédito, menos los rendimientos que la entidad pague. Considerar aumentos, disminuciones y extinción anticipada pactados.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 d Bis)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Exclusiones","detalle":"Deducciones fiscales del cliente y reducciones de tasa o comisiones por eventos fuera de su control (salvo el estado de cuenta de revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 j)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Pago oportuno (sin moratorios)","detalle":"Se supone que el cliente cumple oportunamente: no se consideran cargos por pago anticipado, pago tardío o incumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 a)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Valores no conocidos","detalle":"Estimarlos con elementos aprobados por el órgano interno, contratos de adhesión registrados, estudios de mercado y datos históricos; conservar la evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 c)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Cambios pactados","detalle":"Si los elementos varían en fechas conocidas, se consideran en la fecha pactada.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 e)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Periodos uniformes","detalle":"Año de 2 semestres, 4 trimestres, 12 meses, 13 periodos de 28 días, 24 quincenas, 26 catorcenas, 36 decenas o 52 semanas. Un solo pago al vencimiento: exponente = días ÷ 360.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 f)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Seguros obligatorios","detalle":"Estimar la prima con la información disponible; a solicitud del cliente, calcular el CAT con la cotización de la aseguradora que proponga (si cumple las características). Evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 g)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"Menos de 100 contratos","detalle":"Si en los seis meses previos (contados desde el último día del mes anterior) se originaron menos de 100 contratos del Producto Específico: percentil 66 de la distribución proyectada para los seis meses siguientes.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"100 contratos o más","detalle":"Percentil 66 de la distribución del CAT de Contrato de los créditos otorgados en esos seis meses. En promociones, se recalculan esos créditos con los términos promocionales.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.2","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"Contratos excluidos","detalle":"Créditos a empleados y personas relacionadas, reestructuras (aunque se documenten como nuevos) y créditos de promociones que mejoren condiciones (salvo 5.2.2).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.3","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"Evidencia","detalle":"Conservar cálculos, estimaciones y parámetros del CAT de publicidad durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.4","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"CAT promedio (régimen previo)","detalle":"Hasta el 15-nov-2027 se publica el CAT promedio con la leyenda 'Sin IVA', fecha de cálculo y vigencia.","fuente":"Circ. 21/2009 (texto previo)","nuevo":false,"aplica":false,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Pago Mínimo, tasa y línea constantes","detalle":"La metodología del Pago Mínimo y la tasa son constantes; el monto total de la línea es constante durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iii)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Comisión por administración","detalle":"Monto y periodicidad registrados. Si es anual, se cobra cada año el último día del mes de celebración del contrato, constante tres años. Sólo comisiones del titular (no tarjetas adicionales).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iv)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Garantía en efectivo","detalle":"Costo constante tres años o el plazo menor pactado para su devolución.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 v)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Plazo","detalle":"36 meses de 30 días; el saldo insoluto se amortiza al final del último periodo del tercer año, aunque la línea tenga otro plazo o se renueve.","fuente":"Circ. 21/2009, num. 5.4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"CAT 0.0% en promociones","detalle":"Sólo si la promoción no cobra intereses y su acceso no tiene comisión. Si hay comisión por administración, indicar que no se considera en el cálculo del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Estado de cuenta","detalle":"Tasa y comisión por administración vigentes a la fecha de corte; en tarjetas con cuadro comparativo, CAT según la segmentación por clase de tarjeta y rango de línea que publique Banxico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.3","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Disposiciones a plazo fijo","detalle":"Cada disposición a plazo fijo se informa con el CAT de un crédito a plazo fijo al momento de disponer.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.4 y 5.4.3.5","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Tabla de amortización por disposición","detalle":"Entregar la tabla de amortización de cada disposición a plazo fijo (Circular 16/2007).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.5 i)","nuevo":true,"aplica":false,"vigente":true},{"grupo":"5. Información al público","requisito":"Un solo valor","detalle":"Mostrar el CAT como un solo valor, sin máximos ni mínimos.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 i)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Un decimal","detalle":"Expresar el CAT de forma notoria, en porcentaje, redondeado a un decimal.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 ii)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"«Sin IVA»","detalle":"Incorporar la leyenda «Sin IVA» inmediatamente después del valor numérico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iii)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"«de publicidad» y vigencia","detalle":"En publicidad, inmediatamente después de «CAT», la leyenda «de publicidad» y el periodo de vigencia de la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iv)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Leyenda de garantía en efectivo","detalle":"Si se exige garantía en efectivo: «El CAT refleja el costo asociado a la garantía en efectivo exigida», inmediatamente después del valor del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 v)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Ofertas preaprobadas o personalizadas","detalle":"Incluir el CAT específico de la oferta; si no se pueden determinar los seguros, el CAT de publicidad.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Publicidad de tarjetas de crédito","detalle":"Incluir también la tasa de interés ordinaria anual correspondiente al CAT de publicidad y la comisión por administración del producto.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Simuladores en internet o apps","detalle":"El CAT debe obtenerse con las características específicas del crédito simulado, sin omitir ningún elemento de costo del contrato (incluida la garantía en efectivo).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Monto total a pagar","detalle":"Incluir el monto total a pagar en la carátula de los contratos de adhesión (créditos distintos a revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 6","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Requerimientos de Banxico","detalle":"Entregar a Banco de México la información que requiera para verificar el cumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 8","nuevo":true,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Contratos de adhesión (RECA)","detalle":"Registrar el contrato de adhesión y su carátula antes de ofrecerlo; el CAT del contrato debe coincidir con la metodología de Banxico.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Carátula","detalle":"CAT, tasa de interés ordinaria (fija o variable), monto o línea, plazo, monto total a pagar, comisiones, seguros y advertencias.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Tabla de amortización","detalle":"Entregar al cliente la tabla de amortización con fechas, capital, intereses, IVA, comisiones y saldo.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Estados de cuenta","detalle":"Incluir CAT, tasa, comisiones del periodo, saldo, fecha límite de pago y datos de la Unidad Especializada (UNE).","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Registro de comisiones","detalle":"Registrar las comisiones y sus modificaciones ante la autoridad antes de cobrarlas; el CAT debe usar el monto registrado.","fuente":"LTOSF · Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"UNE y datos de CONDUSEF","detalle":"Publicar los datos de la Unidad Especializada y de la CONDUSEF.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Publicidad veraz","detalle":"No inducir a error; anunciar el CAT conforme al numeral 7.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R. · LTOSF","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"SIPRES","detalle":"Mantener actualizado el registro en el Sistema de Registro de Prestadores de Servicios Financieros.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para SOFOM E.N.R.","nuevo":false,"aplica":true,"vigente":true}]},"sofom_er":{"antes":[{"grupo":"1. Alcance y definiciones","requisito":"Entidades obligadas","detalle":"La Circular 14/2026 nombra expresamente a las SOFOM reguladas y no reguladas y a las sociedades cooperativas de ahorro y préstamo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1 (Entidades)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"1. Alcance y definiciones","requisito":"Producto Específico","detalle":"Unidad sobre la que se calcula y publica el CAT: productos con un mismo nombre comercial o, en una campaña con mejores condiciones, el subconjunto de créditos al que aplica la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"1. Alcance y definiciones","requisito":"TIIE de Fondeo","detalle":"TIIE a plazo de un día hábil que publica Banxico (Circular 3/2012). Se usa para valuar las garantías en efectivo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Fórmula","detalle":"Igualar el valor presente de las disposiciones (Aj) con el de los pagos (Bk); el CAT es la tasa anual que resuelve la ecuación.","fuente":"Circ. 21/2009, num. 4.1","nuevo":false,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Costos financiados","detalle":"Lo que se financie para cubrir comisiones, seguros o cualquier costo exigido se suma a la disposición y se registra como pago en una sola exhibición a la firma (o cuando sea exigible de contado).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 a)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Comisiones","detalle":"Contratación, disposición, administración, preoriginación o equivalentes, aunque tengan otro nombre. Se usa el monto registrado ante la autoridad; puede ser menor o cero sólo si una promoción lo establece en el contrato.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 c) y párrafo tercero","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Garantías en efectivo","detalle":"Costo = intereses que el cliente obtendría invirtiendo la garantía a la TIIE de Fondeo publicada en el DOF más reciente, con capitalización simple y la misma periodicidad de pago del crédito, menos los rendimientos que la entidad pague. Considerar aumentos, disminuciones y extinción anticipada pactados.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 d Bis)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Exclusiones","detalle":"Deducciones fiscales del cliente y reducciones de tasa o comisiones por eventos fuera de su control (salvo el estado de cuenta de revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 j)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Pago oportuno (sin moratorios)","detalle":"Se supone que el cliente cumple oportunamente: no se consideran cargos por pago anticipado, pago tardío o incumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 a)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Valores no conocidos","detalle":"Estimarlos con elementos aprobados por el órgano interno, contratos de adhesión registrados, estudios de mercado y datos históricos; conservar la evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 c)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Cambios pactados","detalle":"Si los elementos varían en fechas conocidas, se consideran en la fecha pactada.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 e)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Periodos uniformes","detalle":"Año de 2 semestres, 4 trimestres, 12 meses, 13 periodos de 28 días, 24 quincenas, 26 catorcenas, 36 decenas o 52 semanas. Un solo pago al vencimiento: exponente = días ÷ 360.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 f)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Seguros obligatorios","detalle":"Estimar la prima con la información disponible; a solicitud del cliente, calcular el CAT con la cotización de la aseguradora que proponga (si cumple las características). Evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 g)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"Menos de 100 contratos","detalle":"Si en los seis meses previos (contados desde el último día del mes anterior) se originaron menos de 100 contratos del Producto Específico: percentil 66 de la distribución proyectada para los seis meses siguientes.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"100 contratos o más","detalle":"Percentil 66 de la distribución del CAT de Contrato de los créditos otorgados en esos seis meses. En promociones, se recalculan esos créditos con los términos promocionales.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.2","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"Contratos excluidos","detalle":"Créditos a empleados y personas relacionadas, reestructuras (aunque se documenten como nuevos) y créditos de promociones que mejoren condiciones (salvo 5.2.2).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.3","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"Evidencia","detalle":"Conservar cálculos, estimaciones y parámetros del CAT de publicidad durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.4","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"CAT promedio (régimen previo)","detalle":"Hasta el 15-nov-2027 se publica el CAT promedio con la leyenda 'Sin IVA', fecha de cálculo y vigencia.","fuente":"Circ. 21/2009 (texto previo)","nuevo":false,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Pago Mínimo, tasa y línea constantes","detalle":"La metodología del Pago Mínimo y la tasa son constantes; el monto total de la línea es constante durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iii)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Comisión por administración","detalle":"Monto y periodicidad registrados. Si es anual, se cobra cada año el último día del mes de celebración del contrato, constante tres años. Sólo comisiones del titular (no tarjetas adicionales).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iv)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Garantía en efectivo","detalle":"Costo constante tres años o el plazo menor pactado para su devolución.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 v)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Plazo","detalle":"36 meses de 30 días; el saldo insoluto se amortiza al final del último periodo del tercer año, aunque la línea tenga otro plazo o se renueve.","fuente":"Circ. 21/2009, num. 5.4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"CAT 0.0% en promociones","detalle":"Sólo si la promoción no cobra intereses y su acceso no tiene comisión. Si hay comisión por administración, indicar que no se considera en el cálculo del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Estado de cuenta","detalle":"Tasa y comisión por administración vigentes a la fecha de corte; en tarjetas con cuadro comparativo, CAT según la segmentación por clase de tarjeta y rango de línea que publique Banxico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.3","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Disposiciones a plazo fijo","detalle":"Cada disposición a plazo fijo se informa con el CAT de un crédito a plazo fijo al momento de disponer.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.4 y 5.4.3.5","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Tabla de amortización por disposición","detalle":"Entregar la tabla de amortización de cada disposición a plazo fijo (Circular 16/2007).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.5 i)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Un solo valor","detalle":"Mostrar el CAT como un solo valor, sin máximos ni mínimos.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 i)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Un decimal","detalle":"Expresar el CAT de forma notoria, en porcentaje, redondeado a un decimal.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 ii)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"«Sin IVA»","detalle":"Incorporar la leyenda «Sin IVA» inmediatamente después del valor numérico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iii)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"«de publicidad» y vigencia","detalle":"En publicidad, inmediatamente después de «CAT», la leyenda «de publicidad» y el periodo de vigencia de la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iv)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Leyenda de garantía en efectivo","detalle":"Si se exige garantía en efectivo: «El CAT refleja el costo asociado a la garantía en efectivo exigida», inmediatamente después del valor del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 v)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Ofertas preaprobadas o personalizadas","detalle":"Incluir el CAT específico de la oferta; si no se pueden determinar los seguros, el CAT de publicidad.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Publicidad de tarjetas de crédito","detalle":"Incluir también la tasa de interés ordinaria anual correspondiente al CAT de publicidad y la comisión por administración del producto.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Simuladores en internet o apps","detalle":"El CAT debe obtenerse con las características específicas del crédito simulado, sin omitir ningún elemento de costo del contrato (incluida la garantía en efectivo).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Monto total a pagar","detalle":"Incluir el monto total a pagar en la carátula de los contratos de adhesión (créditos distintos a revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 6","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Requerimientos de Banxico","detalle":"Entregar a Banco de México la información que requiera para verificar el cumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 8","nuevo":true,"aplica":true,"vigente":false},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Contratos de adhesión (RECA)","detalle":"Registrar el contrato de adhesión y su carátula antes de ofrecerlo; el CAT del contrato debe coincidir con la metodología de Banxico.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Carátula","detalle":"CAT, tasa de interés ordinaria (fija o variable), monto o línea, plazo, monto total a pagar, comisiones, seguros y advertencias.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Tabla de amortización","detalle":"Entregar al cliente la tabla de amortización con fechas, capital, intereses, IVA, comisiones y saldo.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Estados de cuenta","detalle":"Incluir CAT, tasa, comisiones del periodo, saldo, fecha límite de pago y datos de la Unidad Especializada (UNE).","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Registro de comisiones","detalle":"Registrar las comisiones y sus modificaciones ante la autoridad antes de cobrarlas; el CAT debe usar el monto registrado.","fuente":"LTOSF · Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"UNE y datos de CONDUSEF","detalle":"Publicar los datos de la Unidad Especializada y de la CONDUSEF.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Publicidad veraz","detalle":"No inducir a error; anunciar el CAT conforme al numeral 7.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R. · LTOSF","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"SIPRES","detalle":"Mantener actualizado el registro en el Sistema de Registro de Prestadores de Servicios Financieros.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true}],"despues":[{"grupo":"1. Alcance y definiciones","requisito":"Entidades obligadas","detalle":"La Circular 14/2026 nombra expresamente a las SOFOM reguladas y no reguladas y a las sociedades cooperativas de ahorro y préstamo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1 (Entidades)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"1. Alcance y definiciones","requisito":"Producto Específico","detalle":"Unidad sobre la que se calcula y publica el CAT: productos con un mismo nombre comercial o, en una campaña con mejores condiciones, el subconjunto de créditos al que aplica la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"1. Alcance y definiciones","requisito":"TIIE de Fondeo","detalle":"TIIE a plazo de un día hábil que publica Banxico (Circular 3/2012). Se usa para valuar las garantías en efectivo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Fórmula","detalle":"Igualar el valor presente de las disposiciones (Aj) con el de los pagos (Bk); el CAT es la tasa anual que resuelve la ecuación.","fuente":"Circ. 21/2009, num. 4.1","nuevo":false,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Costos financiados","detalle":"Lo que se financie para cubrir comisiones, seguros o cualquier costo exigido se suma a la disposición y se registra como pago en una sola exhibición a la firma (o cuando sea exigible de contado).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 a)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Comisiones","detalle":"Contratación, disposición, administración, preoriginación o equivalentes, aunque tengan otro nombre. Se usa el monto registrado ante la autoridad; puede ser menor o cero sólo si una promoción lo establece en el contrato.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 c) y párrafo tercero","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Garantías en efectivo","detalle":"Costo = intereses que el cliente obtendría invirtiendo la garantía a la TIIE de Fondeo publicada en el DOF más reciente, con capitalización simple y la misma periodicidad de pago del crédito, menos los rendimientos que la entidad pague. Considerar aumentos, disminuciones y extinción anticipada pactados.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 d Bis)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Exclusiones","detalle":"Deducciones fiscales del cliente y reducciones de tasa o comisiones por eventos fuera de su control (salvo el estado de cuenta de revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 j)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Pago oportuno (sin moratorios)","detalle":"Se supone que el cliente cumple oportunamente: no se consideran cargos por pago anticipado, pago tardío o incumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 a)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Valores no conocidos","detalle":"Estimarlos con elementos aprobados por el órgano interno, contratos de adhesión registrados, estudios de mercado y datos históricos; conservar la evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 c)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Cambios pactados","detalle":"Si los elementos varían en fechas conocidas, se consideran en la fecha pactada.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 e)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Periodos uniformes","detalle":"Año de 2 semestres, 4 trimestres, 12 meses, 13 periodos de 28 días, 24 quincenas, 26 catorcenas, 36 decenas o 52 semanas. Un solo pago al vencimiento: exponente = días ÷ 360.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 f)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Seguros obligatorios","detalle":"Estimar la prima con la información disponible; a solicitud del cliente, calcular el CAT con la cotización de la aseguradora que proponga (si cumple las características). Evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 g)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"Menos de 100 contratos","detalle":"Si en los seis meses previos (contados desde el último día del mes anterior) se originaron menos de 100 contratos del Producto Específico: percentil 66 de la distribución proyectada para los seis meses siguientes.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"100 contratos o más","detalle":"Percentil 66 de la distribución del CAT de Contrato de los créditos otorgados en esos seis meses. En promociones, se recalculan esos créditos con los términos promocionales.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.2","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"Contratos excluidos","detalle":"Créditos a empleados y personas relacionadas, reestructuras (aunque se documenten como nuevos) y créditos de promociones que mejoren condiciones (salvo 5.2.2).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.3","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"Evidencia","detalle":"Conservar cálculos, estimaciones y parámetros del CAT de publicidad durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.4","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"CAT promedio (régimen previo)","detalle":"Hasta el 15-nov-2027 se publica el CAT promedio con la leyenda 'Sin IVA', fecha de cálculo y vigencia.","fuente":"Circ. 21/2009 (texto previo)","nuevo":false,"aplica":false,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Pago Mínimo, tasa y línea constantes","detalle":"La metodología del Pago Mínimo y la tasa son constantes; el monto total de la línea es constante durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iii)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Comisión por administración","detalle":"Monto y periodicidad registrados. Si es anual, se cobra cada año el último día del mes de celebración del contrato, constante tres años. Sólo comisiones del titular (no tarjetas adicionales).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iv)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Garantía en efectivo","detalle":"Costo constante tres años o el plazo menor pactado para su devolución.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 v)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Plazo","detalle":"36 meses de 30 días; el saldo insoluto se amortiza al final del último periodo del tercer año, aunque la línea tenga otro plazo o se renueve.","fuente":"Circ. 21/2009, num. 5.4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"CAT 0.0% en promociones","detalle":"Sólo si la promoción no cobra intereses y su acceso no tiene comisión. Si hay comisión por administración, indicar que no se considera en el cálculo del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Estado de cuenta","detalle":"Tasa y comisión por administración vigentes a la fecha de corte; en tarjetas con cuadro comparativo, CAT según la segmentación por clase de tarjeta y rango de línea que publique Banxico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.3","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Disposiciones a plazo fijo","detalle":"Cada disposición a plazo fijo se informa con el CAT de un crédito a plazo fijo al momento de disponer.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.4 y 5.4.3.5","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Tabla de amortización por disposición","detalle":"Entregar la tabla de amortización de cada disposición a plazo fijo (Circular 16/2007).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.5 i)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Un solo valor","detalle":"Mostrar el CAT como un solo valor, sin máximos ni mínimos.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 i)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Un decimal","detalle":"Expresar el CAT de forma notoria, en porcentaje, redondeado a un decimal.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 ii)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"«Sin IVA»","detalle":"Incorporar la leyenda «Sin IVA» inmediatamente después del valor numérico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iii)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"«de publicidad» y vigencia","detalle":"En publicidad, inmediatamente después de «CAT», la leyenda «de publicidad» y el periodo de vigencia de la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iv)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Leyenda de garantía en efectivo","detalle":"Si se exige garantía en efectivo: «El CAT refleja el costo asociado a la garantía en efectivo exigida», inmediatamente después del valor del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 v)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Ofertas preaprobadas o personalizadas","detalle":"Incluir el CAT específico de la oferta; si no se pueden determinar los seguros, el CAT de publicidad.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Publicidad de tarjetas de crédito","detalle":"Incluir también la tasa de interés ordinaria anual correspondiente al CAT de publicidad y la comisión por administración del producto.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Simuladores en internet o apps","detalle":"El CAT debe obtenerse con las características específicas del crédito simulado, sin omitir ningún elemento de costo del contrato (incluida la garantía en efectivo).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Monto total a pagar","detalle":"Incluir el monto total a pagar en la carátula de los contratos de adhesión (créditos distintos a revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 6","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Requerimientos de Banxico","detalle":"Entregar a Banco de México la información que requiera para verificar el cumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 8","nuevo":true,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Contratos de adhesión (RECA)","detalle":"Registrar el contrato de adhesión y su carátula antes de ofrecerlo; el CAT del contrato debe coincidir con la metodología de Banxico.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Carátula","detalle":"CAT, tasa de interés ordinaria (fija o variable), monto o línea, plazo, monto total a pagar, comisiones, seguros y advertencias.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Tabla de amortización","detalle":"Entregar al cliente la tabla de amortización con fechas, capital, intereses, IVA, comisiones y saldo.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Estados de cuenta","detalle":"Incluir CAT, tasa, comisiones del periodo, saldo, fecha límite de pago y datos de la Unidad Especializada (UNE).","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Registro de comisiones","detalle":"Registrar las comisiones y sus modificaciones ante la autoridad antes de cobrarlas; el CAT debe usar el monto registrado.","fuente":"LTOSF · Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"UNE y datos de CONDUSEF","detalle":"Publicar los datos de la Unidad Especializada y de la CONDUSEF.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Publicidad veraz","detalle":"No inducir a error; anunciar el CAT conforme al numeral 7.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R. · LTOSF","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"SIPRES","detalle":"Mantener actualizado el registro en el Sistema de Registro de Prestadores de Servicios Financieros.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF para instituciones de crédito y SOFOM E.R.","nuevo":false,"aplica":true,"vigente":true}]},"socap":{"antes":[{"grupo":"1. Alcance y definiciones","requisito":"Entidades obligadas","detalle":"La Circular 14/2026 nombra expresamente a las SOFOM reguladas y no reguladas y a las sociedades cooperativas de ahorro y préstamo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1 (Entidades)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"1. Alcance y definiciones","requisito":"Producto Específico","detalle":"Unidad sobre la que se calcula y publica el CAT: productos con un mismo nombre comercial o, en una campaña con mejores condiciones, el subconjunto de créditos al que aplica la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"1. Alcance y definiciones","requisito":"TIIE de Fondeo","detalle":"TIIE a plazo de un día hábil que publica Banxico (Circular 3/2012). Se usa para valuar las garantías en efectivo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Fórmula","detalle":"Igualar el valor presente de las disposiciones (Aj) con el de los pagos (Bk); el CAT es la tasa anual que resuelve la ecuación.","fuente":"Circ. 21/2009, num. 4.1","nuevo":false,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Costos financiados","detalle":"Lo que se financie para cubrir comisiones, seguros o cualquier costo exigido se suma a la disposición y se registra como pago en una sola exhibición a la firma (o cuando sea exigible de contado).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 a)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Comisiones","detalle":"Contratación, disposición, administración, preoriginación o equivalentes, aunque tengan otro nombre. Se usa el monto registrado ante la autoridad; puede ser menor o cero sólo si una promoción lo establece en el contrato.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 c) y párrafo tercero","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Garantías en efectivo","detalle":"Costo = intereses que el cliente obtendría invirtiendo la garantía a la TIIE de Fondeo publicada en el DOF más reciente, con capitalización simple y la misma periodicidad de pago del crédito, menos los rendimientos que la entidad pague. Considerar aumentos, disminuciones y extinción anticipada pactados.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 d Bis)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Exclusiones","detalle":"Deducciones fiscales del cliente y reducciones de tasa o comisiones por eventos fuera de su control (salvo el estado de cuenta de revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 j)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Pago oportuno (sin moratorios)","detalle":"Se supone que el cliente cumple oportunamente: no se consideran cargos por pago anticipado, pago tardío o incumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 a)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Valores no conocidos","detalle":"Estimarlos con elementos aprobados por el órgano interno, contratos de adhesión registrados, estudios de mercado y datos históricos; conservar la evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 c)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Cambios pactados","detalle":"Si los elementos varían en fechas conocidas, se consideran en la fecha pactada.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 e)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Periodos uniformes","detalle":"Año de 2 semestres, 4 trimestres, 12 meses, 13 periodos de 28 días, 24 quincenas, 26 catorcenas, 36 decenas o 52 semanas. Un solo pago al vencimiento: exponente = días ÷ 360.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 f)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"2. Cálculo del CAT","requisito":"Seguros obligatorios","detalle":"Estimar la prima con la información disponible; a solicitud del cliente, calcular el CAT con la cotización de la aseguradora que proponga (si cumple las características). Evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 g)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"Menos de 100 contratos","detalle":"Si en los seis meses previos (contados desde el último día del mes anterior) se originaron menos de 100 contratos del Producto Específico: percentil 66 de la distribución proyectada para los seis meses siguientes.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"100 contratos o más","detalle":"Percentil 66 de la distribución del CAT de Contrato de los créditos otorgados en esos seis meses. En promociones, se recalculan esos créditos con los términos promocionales.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.2","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"Contratos excluidos","detalle":"Créditos a empleados y personas relacionadas, reestructuras (aunque se documenten como nuevos) y créditos de promociones que mejoren condiciones (salvo 5.2.2).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.3","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"Evidencia","detalle":"Conservar cálculos, estimaciones y parámetros del CAT de publicidad durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.4","nuevo":true,"aplica":true,"vigente":false},{"grupo":"3. CAT de publicidad","requisito":"CAT promedio (régimen previo)","detalle":"Hasta el 15-nov-2027 se publica el CAT promedio con la leyenda 'Sin IVA', fecha de cálculo y vigencia.","fuente":"Circ. 21/2009 (texto previo)","nuevo":false,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Pago Mínimo, tasa y línea constantes","detalle":"La metodología del Pago Mínimo y la tasa son constantes; el monto total de la línea es constante durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iii)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Comisión por administración","detalle":"Monto y periodicidad registrados. Si es anual, se cobra cada año el último día del mes de celebración del contrato, constante tres años. Sólo comisiones del titular (no tarjetas adicionales).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iv)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Garantía en efectivo","detalle":"Costo constante tres años o el plazo menor pactado para su devolución.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 v)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Plazo","detalle":"36 meses de 30 días; el saldo insoluto se amortiza al final del último periodo del tercer año, aunque la línea tenga otro plazo o se renueve.","fuente":"Circ. 21/2009, num. 5.4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"CAT 0.0% en promociones","detalle":"Sólo si la promoción no cobra intereses y su acceso no tiene comisión. Si hay comisión por administración, indicar que no se considera en el cálculo del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.1","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Estado de cuenta","detalle":"Tasa y comisión por administración vigentes a la fecha de corte; en tarjetas con cuadro comparativo, CAT según la segmentación por clase de tarjeta y rango de línea que publique Banxico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.3","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Disposiciones a plazo fijo","detalle":"Cada disposición a plazo fijo se informa con el CAT de un crédito a plazo fijo al momento de disponer.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.4 y 5.4.3.5","nuevo":true,"aplica":true,"vigente":false},{"grupo":"4. Créditos revolventes","requisito":"Tabla de amortización por disposición","detalle":"Entregar la tabla de amortización de cada disposición a plazo fijo (Circular 16/2007).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.5 i)","nuevo":true,"aplica":false,"vigente":false},{"grupo":"5. Información al público","requisito":"Un solo valor","detalle":"Mostrar el CAT como un solo valor, sin máximos ni mínimos.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 i)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Un decimal","detalle":"Expresar el CAT de forma notoria, en porcentaje, redondeado a un decimal.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 ii)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"«Sin IVA»","detalle":"Incorporar la leyenda «Sin IVA» inmediatamente después del valor numérico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iii)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"«de publicidad» y vigencia","detalle":"En publicidad, inmediatamente después de «CAT», la leyenda «de publicidad» y el periodo de vigencia de la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iv)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Leyenda de garantía en efectivo","detalle":"Si se exige garantía en efectivo: «El CAT refleja el costo asociado a la garantía en efectivo exigida», inmediatamente después del valor del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 v)","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Ofertas preaprobadas o personalizadas","detalle":"Incluir el CAT específico de la oferta; si no se pueden determinar los seguros, el CAT de publicidad.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Publicidad de tarjetas de crédito","detalle":"Incluir también la tasa de interés ordinaria anual correspondiente al CAT de publicidad y la comisión por administración del producto.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Simuladores en internet o apps","detalle":"El CAT debe obtenerse con las características específicas del crédito simulado, sin omitir ningún elemento de costo del contrato (incluida la garantía en efectivo).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Monto total a pagar","detalle":"Incluir el monto total a pagar en la carátula de los contratos de adhesión (créditos distintos a revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 6","nuevo":true,"aplica":true,"vigente":false},{"grupo":"5. Información al público","requisito":"Requerimientos de Banxico","detalle":"Entregar a Banco de México la información que requiera para verificar el cumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 8","nuevo":true,"aplica":true,"vigente":false},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Contratos de adhesión (RECA)","detalle":"Registrar el contrato de adhesión y su carátula antes de ofrecerlo; el CAT del contrato debe coincidir con la metodología de Banxico.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Carátula","detalle":"CAT, tasa de interés ordinaria (fija o variable), monto o línea, plazo, monto total a pagar, comisiones, seguros y advertencias.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Tabla de amortización","detalle":"Entregar al socio la tabla de amortización con fechas, capital, intereses, IVA, comisiones y saldo.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Estados de cuenta","detalle":"Incluir CAT, tasa, comisiones del periodo, saldo, fecha límite de pago y datos de la Unidad Especializada (UNE).","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Registro de comisiones","detalle":"Registrar las comisiones y sus modificaciones ante la autoridad antes de cobrarlas; el CAT debe usar el monto registrado.","fuente":"LTOSF · Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"UNE y datos de CONDUSEF","detalle":"Publicar los datos de la Unidad Especializada y de la CONDUSEF.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Publicidad veraz","detalle":"No inducir a error; anunciar el CAT conforme al numeral 7.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP · LTOSF","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"SIPRES","detalle":"Mantener actualizado el registro en el Sistema de Registro de Prestadores de Servicios Financieros.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Ahorro o parte social como garantía","detalle":"Si al socio se le exige mantener ahorro o depósito como condición del crédito, valuarlo como garantía en efectivo (TIIE de Fondeo menos el rendimiento que paga la cooperativa).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 d Bis)","nuevo":true,"aplica":true,"vigente":false}],"despues":[{"grupo":"1. Alcance y definiciones","requisito":"Entidades obligadas","detalle":"La Circular 14/2026 nombra expresamente a las SOFOM reguladas y no reguladas y a las sociedades cooperativas de ahorro y préstamo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1 (Entidades)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"1. Alcance y definiciones","requisito":"Producto Específico","detalle":"Unidad sobre la que se calcula y publica el CAT: productos con un mismo nombre comercial o, en una campaña con mejores condiciones, el subconjunto de créditos al que aplica la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"1. Alcance y definiciones","requisito":"TIIE de Fondeo","detalle":"TIIE a plazo de un día hábil que publica Banxico (Circular 3/2012). Se usa para valuar las garantías en efectivo.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Fórmula","detalle":"Igualar el valor presente de las disposiciones (Aj) con el de los pagos (Bk); el CAT es la tasa anual que resuelve la ecuación.","fuente":"Circ. 21/2009, num. 4.1","nuevo":false,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Costos financiados","detalle":"Lo que se financie para cubrir comisiones, seguros o cualquier costo exigido se suma a la disposición y se registra como pago en una sola exhibición a la firma (o cuando sea exigible de contado).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 a)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Comisiones","detalle":"Contratación, disposición, administración, preoriginación o equivalentes, aunque tengan otro nombre. Se usa el monto registrado ante la autoridad; puede ser menor o cero sólo si una promoción lo establece en el contrato.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 c) y párrafo tercero","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Garantías en efectivo","detalle":"Costo = intereses que el cliente obtendría invirtiendo la garantía a la TIIE de Fondeo publicada en el DOF más reciente, con capitalización simple y la misma periodicidad de pago del crédito, menos los rendimientos que la entidad pague. Considerar aumentos, disminuciones y extinción anticipada pactados.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 d Bis)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Exclusiones","detalle":"Deducciones fiscales del cliente y reducciones de tasa o comisiones por eventos fuera de su control (salvo el estado de cuenta de revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 j)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Pago oportuno (sin moratorios)","detalle":"Se supone que el cliente cumple oportunamente: no se consideran cargos por pago anticipado, pago tardío o incumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 a)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Valores no conocidos","detalle":"Estimarlos con elementos aprobados por el órgano interno, contratos de adhesión registrados, estudios de mercado y datos históricos; conservar la evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 c)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Cambios pactados","detalle":"Si los elementos varían en fechas conocidas, se consideran en la fecha pactada.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 e)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Periodos uniformes","detalle":"Año de 2 semestres, 4 trimestres, 12 meses, 13 periodos de 28 días, 24 quincenas, 26 catorcenas, 36 decenas o 52 semanas. Un solo pago al vencimiento: exponente = días ÷ 360.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 f)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"2. Cálculo del CAT","requisito":"Seguros obligatorios","detalle":"Estimar la prima con la información disponible; a solicitud del cliente, calcular el CAT con la cotización de la aseguradora que proponga (si cumple las características). Evidencia tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.1 g)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"Menos de 100 contratos","detalle":"Si en los seis meses previos (contados desde el último día del mes anterior) se originaron menos de 100 contratos del Producto Específico: percentil 66 de la distribución proyectada para los seis meses siguientes.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"100 contratos o más","detalle":"Percentil 66 de la distribución del CAT de Contrato de los créditos otorgados en esos seis meses. En promociones, se recalculan esos créditos con los términos promocionales.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.2","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"Contratos excluidos","detalle":"Créditos a empleados y personas relacionadas, reestructuras (aunque se documenten como nuevos) y créditos de promociones que mejoren condiciones (salvo 5.2.2).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.3","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"Evidencia","detalle":"Conservar cálculos, estimaciones y parámetros del CAT de publicidad durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.2.4","nuevo":true,"aplica":true,"vigente":true},{"grupo":"3. CAT de publicidad","requisito":"CAT promedio (régimen previo)","detalle":"Hasta el 15-nov-2027 se publica el CAT promedio con la leyenda 'Sin IVA', fecha de cálculo y vigencia.","fuente":"Circ. 21/2009 (texto previo)","nuevo":false,"aplica":false,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Pago Mínimo, tasa y línea constantes","detalle":"La metodología del Pago Mínimo y la tasa son constantes; el monto total de la línea es constante durante tres años.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iii)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Comisión por administración","detalle":"Monto y periodicidad registrados. Si es anual, se cobra cada año el último día del mes de celebración del contrato, constante tres años. Sólo comisiones del titular (no tarjetas adicionales).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 iv)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Garantía en efectivo","detalle":"Costo constante tres años o el plazo menor pactado para su devolución.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.1 v)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Plazo","detalle":"36 meses de 30 días; el saldo insoluto se amortiza al final del último periodo del tercer año, aunque la línea tenga otro plazo o se renueve.","fuente":"Circ. 21/2009, num. 5.4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"CAT 0.0% en promociones","detalle":"Sólo si la promoción no cobra intereses y su acceso no tiene comisión. Si hay comisión por administración, indicar que no se considera en el cálculo del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.1","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Estado de cuenta","detalle":"Tasa y comisión por administración vigentes a la fecha de corte; en tarjetas con cuadro comparativo, CAT según la segmentación por clase de tarjeta y rango de línea que publique Banxico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.3","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Disposiciones a plazo fijo","detalle":"Cada disposición a plazo fijo se informa con el CAT de un crédito a plazo fijo al momento de disponer.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.4 y 5.4.3.5","nuevo":true,"aplica":true,"vigente":true},{"grupo":"4. Créditos revolventes","requisito":"Tabla de amortización por disposición","detalle":"Entregar la tabla de amortización de cada disposición a plazo fijo (Circular 16/2007).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 5.4.3.5 i)","nuevo":true,"aplica":false,"vigente":true},{"grupo":"5. Información al público","requisito":"Un solo valor","detalle":"Mostrar el CAT como un solo valor, sin máximos ni mínimos.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 i)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Un decimal","detalle":"Expresar el CAT de forma notoria, en porcentaje, redondeado a un decimal.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 ii)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"«Sin IVA»","detalle":"Incorporar la leyenda «Sin IVA» inmediatamente después del valor numérico.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iii)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"«de publicidad» y vigencia","detalle":"En publicidad, inmediatamente después de «CAT», la leyenda «de publicidad» y el periodo de vigencia de la oferta.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 iv)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Leyenda de garantía en efectivo","detalle":"Si se exige garantía en efectivo: «El CAT refleja el costo asociado a la garantía en efectivo exigida», inmediatamente después del valor del CAT.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7 v)","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Ofertas preaprobadas o personalizadas","detalle":"Incluir el CAT específico de la oferta; si no se pueden determinar los seguros, el CAT de publicidad.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Publicidad de tarjetas de crédito","detalle":"Incluir también la tasa de interés ordinaria anual correspondiente al CAT de publicidad y la comisión por administración del producto.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Simuladores en internet o apps","detalle":"El CAT debe obtenerse con las características específicas del crédito simulado, sin omitir ningún elemento de costo del contrato (incluida la garantía en efectivo).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 7","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Monto total a pagar","detalle":"Incluir el monto total a pagar en la carátula de los contratos de adhesión (créditos distintos a revolventes).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 6","nuevo":true,"aplica":true,"vigente":true},{"grupo":"5. Información al público","requisito":"Requerimientos de Banxico","detalle":"Entregar a Banco de México la información que requiera para verificar el cumplimiento.","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 8","nuevo":true,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Contratos de adhesión (RECA)","detalle":"Registrar el contrato de adhesión y su carátula antes de ofrecerlo; el CAT del contrato debe coincidir con la metodología de Banxico.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Carátula","detalle":"CAT, tasa de interés ordinaria (fija o variable), monto o línea, plazo, monto total a pagar, comisiones, seguros y advertencias.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Tabla de amortización","detalle":"Entregar al socio la tabla de amortización con fechas, capital, intereses, IVA, comisiones y saldo.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Estados de cuenta","detalle":"Incluir CAT, tasa, comisiones del periodo, saldo, fecha límite de pago y datos de la Unidad Especializada (UNE).","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Registro de comisiones","detalle":"Registrar las comisiones y sus modificaciones ante la autoridad antes de cobrarlas; el CAT debe usar el monto registrado.","fuente":"LTOSF · Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"UNE y datos de CONDUSEF","detalle":"Publicar los datos de la Unidad Especializada y de la CONDUSEF.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Publicidad veraz","detalle":"No inducir a error; anunciar el CAT conforme al numeral 7.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP · LTOSF","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"SIPRES","detalle":"Mantener actualizado el registro en el Sistema de Registro de Prestadores de Servicios Financieros.","fuente":"CONDUSEF — Disposiciones de transparencia de la CONDUSEF aplicables a las SOCAP","nuevo":false,"aplica":true,"vigente":true},{"grupo":"6. Transparencia ante el usuario (CONDUSEF)","requisito":"Ahorro o parte social como garantía","detalle":"Si al socio se le exige mantener ahorro o depósito como condición del crédito, valuarlo como garantía en efectivo (TIIE de Fondeo menos el rendimiento que paga la cooperativa).","fuente":"Circ. 21/2009 mod. por Circ. 14/2026, num. 4.2 d Bis)","nuevo":true,"aplica":true,"vigente":true}]}};
+// </DISPOSICIONES>
+
+class ErrorCAT extends Error {}
+const r2 = x => { const v = Number(Number(x).toFixed(2)); return v === 0 ? 0 : v; };
+const redondearCAT = i => Math.floor(i * 1000 + 0.5) / 10;
+const fmt$ = x => "$" + Number(x).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtP = (x,d=2) => Number(x).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d}) + "%";
+const fmtF = iso => { const [a,m,d] = iso.split("-"); return `${d}/${m}/${a}`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hoyISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+// Suma compensada (Neumaier), igual que sum() de Python 3.12+, para obtener los mismos resultados
+function sumaPy(valores) {
+  let s = 0, c = 0;
+  for (const x of valores) { const t = s + x; c += Math.abs(s) >= Math.abs(x) ? (s - t) + x : (x - t) + s; s = t; }
+  return s + c;
+}
+const suma = (filas, k) => r2(sumaPy(filas.map(f => f[k])));
+
+function regimen(fechaISO) {
+  if (fechaISO >= FECHA_REFORMA) return {clave:"c14_2026", nombre:"Circular 21/2009 modificada por la Circular 14/2026",
+    descripcion:"En vigor desde el 16 de noviembre de 2027: incluye el costo de las garantías en efectivo (TIIE de Fondeo) y en publicidad se informa el CAT de publicidad (percentil 66).", incluye_garantia:true};
+  return {clave:"c21_2009", nombre:"Circular 21/2009 (texto previo a la Circular 14/2026)",
+    descripcion:"Régimen aplicable hasta el 15 de noviembre de 2027. La Circular 14/2026 entra en vigor el 16 de noviembre de 2027; se muestra el CAT reformado como comparativo para la transición.", incluye_garantia:false};
+}
+const aFecha = iso => { const [a,m,d] = iso.split("-").map(Number); return new Date(Date.UTC(a, m-1, d)); };
+const aISO = f => f.toISOString().slice(0,10);
+function sumarDias(iso, dias) { const f = aFecha(iso); f.setUTCDate(f.getUTCDate() + dias); return aISO(f); }
+function sumarMeses(iso, meses) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const total = m - 1 + meses, anio = a + Math.floor(total / 12), mes = ((total % 12) + 12) % 12;
+  const ultimo = new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
+  return aISO(new Date(Date.UTC(anio, mes, Math.min(d, ultimo))));
+}
+function fechaPago(inicio, per, k, diasUnico = 0) {
+  if (per === "pago_unico") return sumarDias(inicio, diasUnico);
+  const meses = {mensual:1, bimestral:2, trimestral:3, semestral:6, anual:12};
+  if (per in meses) return sumarMeses(inicio, meses[per] * k);
+  if (per === "quincenal") { const base = sumarMeses(inicio, Math.floor(k / 2)); return k % 2 ? sumarDias(base, 15) : base; }
+  return sumarDias(inicio, PERIODICIDADES[per][1] * k);
+}
+const vpn = (f, i) => sumaPy(f.map(([t, m]) => m / Math.pow(1 + i, t)));
+function resolverCAT(f) {
+  let bajo = -0.9999, alto = 1.0, fb = vpn(f, bajo);
+  while (vpn(f, alto) * fb > 0) { alto *= 2; if (alto > 1e9) throw new ErrorCAT("No fue posible resolver la ecuación del CAT con los datos proporcionados."); }
+  let i = 0;
+  for (let n = 0; n < 300; n++) {
+    i = (bajo + alto) / 2; const fi = vpn(f, i);
+    if (Math.abs(fi) < 1e-10 || (alto - bajo) < 1e-14) break;
+    if (fi * fb > 0) { bajo = i; fb = fi; } else alto = i;
+  }
+  return i;
+}
+function leyendaCAT(cat, garantia, publicidad = false, vigencia = "") {
+  let t = `${publicidad ? "CAT de publicidad" : "CAT"} ${cat.toFixed(1)}% Sin IVA.`;
+  if (garantia) t += ` ${LEYENDA_GARANTIA}.`;
+  t += " Para fines informativos y de comparación.";
+  if (vigencia) t += " " + vigencia;
+  return t;
+}
+
+/* ------------------------------ Plazo fijo ------------------------------ */
+const DEF_CREDITO = {monto:0, plazo_pagos:12, periodicidad:"mensual", plazo_dias:30, tasa_anual:24, tipo_tasa:"fija",
+  tasa_referencia:0, sobretasa:0, base_dias:360, amortizacion:"pagos_fijos", iva:16, iva_intereses:true,
+  comision_apertura_pct:0, comision_apertura_monto:0, comision_apertura_financiada:false, otras_comisiones_iniciales:0,
+  otros_costos_financiados:false, comision_administracion:0, seguro_prima_unica:0, seguro_prima_unica_financiada:false,
+  seguro_prima_periodica:0, seguro_opcional_periodico:0, garantia_pct:0, garantia_monto:0, tiie_fondeo:6.25,
+  rendimiento_garantia:0, garantia_periodos:0, fecha_inicio:hoyISO(), fecha_calculo:hoyISO()};
+
+function derivados(p) {
+  p.es_pago_unico = p.periodicidad === "pago_unico";
+  p.tasa_aplicable = p.tipo_tasa === "variable" ? p.tasa_referencia + p.sobretasa : p.tasa_anual;
+  p.comision_apertura = r2(p.monto * p.comision_apertura_pct / 100 + p.comision_apertura_monto);
+  p.garantia = r2(p.monto * p.garantia_pct / 100 + p.garantia_monto);
+  let fin = 0;
+  if (p.comision_apertura_financiada) fin += p.comision_apertura;
+  if (p.seguro_prima_unica_financiada) fin += p.seguro_prima_unica;
+  if (p.otros_costos_financiados) fin += p.otras_comisiones_iniciales;
+  const total = p.comision_apertura + p.seguro_prima_unica + p.otras_comisiones_iniciales;
+  p.cargos = {total, financiados: fin, contado: total - fin};
+  return p;
+}
+function validar(p) {
+  if (!(p.monto > 0)) throw new ErrorCAT("El monto del crédito debe ser mayor a cero.");
+  if (!(p.periodicidad in PERIODICIDADES)) throw new ErrorCAT(`Periodicidad no reconocida: ${p.periodicidad}.`);
+  if (p.es_pago_unico) { if (!(p.plazo_dias >= 1 && p.plazo_dias <= 3650)) throw new ErrorCAT("El plazo en días debe estar entre 1 y 3,650."); }
+  else if (!(p.plazo_pagos >= 1 && p.plazo_pagos <= 1200)) throw new ErrorCAT("El número de pagos debe estar entre 1 y 1,200.");
+  if (p.base_dias !== 360 && p.base_dias !== 365) throw new ErrorCAT("La base de días debe ser 360 o 365.");
+  if (!["pagos_fijos","capital_constante"].includes(p.amortizacion)) throw new ErrorCAT("Método de amortización no reconocido.");
+  if (p.tasa_aplicable < 0) throw new ErrorCAT("La tasa de interés no puede ser negativa.");
+  const v = [p.comision_apertura_pct, p.comision_apertura_monto, p.otras_comisiones_iniciales, p.comision_administracion,
+    p.seguro_prima_unica, p.seguro_prima_periodica, p.seguro_opcional_periodico, p.garantia_pct, p.garantia_monto,
+    p.tiie_fondeo, p.rendimiento_garantia, p.iva, p.garantia_periodos];
+  if (v.some(x => x < 0)) throw new ErrorCAT("Comisiones, seguros, garantías y tasas no pueden ser negativos.");
+  if (p.monto - p.cargos.contado <= 0) throw new ErrorCAT("Los cargos pagados a la firma no pueden igualar o superar el monto del crédito.");
+}
+function tablaAmortizacion(p) {
+  validar(p);
+  const principal = r2(p.monto + p.cargos.financiados), iva = p.iva / 100;
+  const tasaG = (p.tiie_fondeo - p.rendimiento_garantia) / 100;
+  if (p.es_pago_unico) {
+    const dias = p.plazo_dias, interes = r2(principal * p.tasa_aplicable / 100 * dias / p.base_dias);
+    const costoG = r2(p.garantia * tasaG * dias / 360), ivaI = p.iva_intereses ? r2(interes * iva) : 0;
+    const com = p.comision_administracion, pagoCat = r2(principal + interes + com + p.seguro_prima_periodica);
+    return [{numero:1, fecha:fechaPago(p.fecha_inicio, "pago_unico", 1, dias), tiempo_anios:dias/360, saldo_inicial:principal,
+      capital:principal, interes, iva_interes:ivaI, comision:com, iva_comision:r2(com*iva), seguro:p.seguro_prima_periodica,
+      seguro_opcional:p.seguro_opcional_periodico, costo_garantia:costoG, pago_cat:pagoCat,
+      pago_total:r2(pagoCat + ivaI + r2(com*iva) + p.seguro_opcional_periodico), saldo_final:0}];
+  }
+  const [porAnio, diasPer] = PERIODICIDADES[p.periodicidad];
+  const tp = p.tasa_aplicable / 100 * diasPer / p.base_dias, n = p.plazo_pagos;
+  const cuota = p.amortizacion === "pagos_fijos" ? r2(tp === 0 ? principal / n : principal * tp / (1 - Math.pow(1 + tp, -n))) : null;
+  const capConst = r2(principal / n), costoG = r2(p.garantia * tasaG / porAnio), perG = p.garantia_periodos || n;
+  const filas = []; let saldo = principal;
+  for (let k = 1; k <= n; k++) {
+    const interes = r2(saldo * tp);
+    let capital = k === n ? saldo : (cuota !== null ? r2(cuota - interes) : capConst);
+    capital = Math.min(capital, saldo);
+    const saldoFinal = r2(saldo - capital), ivaI = p.iva_intereses ? r2(interes * iva) : 0;
+    const com = p.comision_administracion, ivaC = r2(com * iva);
+    const pagoCat = r2(capital + interes + com + p.seguro_prima_periodica);
+    filas.push({numero:k, fecha:fechaPago(p.fecha_inicio, p.periodicidad, k), tiempo_anios:k/porAnio, saldo_inicial:saldo,
+      capital, interes, iva_interes:ivaI, comision:com, iva_comision:ivaC, seguro:p.seguro_prima_periodica,
+      seguro_opcional:p.seguro_opcional_periodico, costo_garantia: k <= perG ? costoG : 0, pago_cat:pagoCat,
+      pago_total:r2(pagoCat + ivaI + ivaC + p.seguro_opcional_periodico), saldo_final:saldoFinal});
+    saldo = saldoFinal;
+  }
+  return filas;
+}
+function flujosCAT(p, filas, conG) {
+  const f = [[0, p.monto + p.cargos.financiados - p.cargos.total]];
+  for (const x of filas) f.push([x.tiempo_anios, -(x.pago_cat + (conG ? x.costo_garantia : 0))]);
+  return f;
+}
+const nuevoCredito = (p, cambios) => derivados(Object.assign({}, p, cambios));
+const catSimple = (p, conG) => resolverCAT(flujosCAT(p, tablaAmortizacion(p), conG));
+function capasCAT(p) {
+  const sinNada = nuevoCredito(p, {comision_apertura_pct:0, comision_apertura_monto:0, otras_comisiones_iniciales:0, comision_administracion:0, seguro_prima_unica:0, seguro_prima_periodica:0});
+  const conCom = nuevoCredito(p, {seguro_prima_unica:0, seguro_prima_periodica:0});
+  const capas = [["Sólo intereses", catSimple(sinNada, false)], ["+ comisiones y costos exigidos", catSimple(conCom, false)], ["+ seguros obligatorios", catSimple(p, false)]];
+  if (p.garantia > 0) capas.push(["+ garantía en efectivo (TIIE de Fondeo)", catSimple(p, true)]);
+  return capas.map(([capa, i]) => ({capa, cat: redondearCAT(i), cat_exacto: i * 100}));
+}
+function calcularCAT(entrada) {
+  const p = derivados(Object.assign({}, DEF_CREDITO, entrada));
+  validar(p);
+  const reg = regimen(p.fecha_calculo), filas = tablaAmortizacion(p), garantia = p.garantia > 0;
+  const iCon = resolverCAT(flujosCAT(p, filas, true)), iSin = resolverCAT(flujosCAT(p, filas, false));
+  const iOf = reg.incluye_garantia ? iCon : iSin, cat = redondearCAT(iOf);
+  let tasaEf;
+  if (p.es_pago_unico) tasaEf = (Math.pow(1 + p.tasa_aplicable / 100 * p.plazo_dias / p.base_dias, 360 / p.plazo_dias) - 1) * 100;
+  else { const [pa, d] = PERIODICIDADES[p.periodicidad]; tasaEf = (Math.pow(1 + p.tasa_aplicable / 100 * d / p.base_dias, pa) - 1) * 100; }
+  const totales = {};
+  for (const k of ["capital","interes","iva_interes","comision","iva_comision","seguro","seguro_opcional","costo_garantia","pago_cat","pago_total"]) totales[k] = suma(filas, k);
+  const ivaIni = r2((p.otras_comisiones_iniciales + p.comision_apertura) * p.iva / 100);
+  const adv = [];
+  if (p.tipo_tasa === "variable") adv.push("Tasa variable: el CAT se calcula con el valor de la referencia a la fecha de cálculo (5.1 c). Conserve la evidencia del valor utilizado durante tres años.");
+  if (p.seguro_opcional_periodico > 0) adv.push("Los seguros opcionales no forman parte del CAT; sólo se suman al monto total a pagar.");
+  if (garantia && p.rendimiento_garantia > p.tiie_fondeo) adv.push("El rendimiento que paga la entidad supera la TIIE de Fondeo: el costo neto de la garantía es negativo y reduce el CAT (4.2 d Bis, rendimientos con signo negativo).");
+  if (garantia && !reg.incluye_garantia) adv.push(`A partir del 16-nov-2027 el CAT deberá incluir el costo de la garantía en efectivo (CAT conforme a la Circular 14/2026: ${redondearCAT(iCon).toFixed(1)}%).`);
+  if (p.seguro_prima_unica > 0 || p.seguro_prima_periodica > 0) adv.push("Prima de seguro estimada con la información disponible (5.1 g). A solicitud del cliente, recalcule con la cotización de la aseguradora que él proponga y conserve la evidencia tres años.");
+  return {p, regimen:reg, cat, cat_exacto:iOf*100, cat_con_garantia:redondearCAT(iCon), cat_sin_garantia:redondearCAT(iSin),
+    garantia_exigida:garantia, hay_garantia:garantia, garantia:p.garantia, leyenda_cat:leyendaCAT(cat, garantia && reg.incluye_garantia),
+    tasa_aplicable:p.tasa_aplicable, tasa_efectiva:tasaEf, comision_apertura:p.comision_apertura, cargos_iniciales:r2(p.cargos.total),
+    cargos_financiados:r2(p.cargos.financiados), iva_iniciales:ivaIni, monto_entregado:r2(p.monto - p.cargos.contado),
+    principal:filas[0].saldo_inicial, pago_periodico:filas[0].pago_total,
+    monto_total_pagar:r2(totales.pago_total + p.cargos.contado + ivaIni), totales, filas, capas:capasCAT(p), advertencias:adv};
+}
+
+/* ------------------------------ Revolvente ------------------------------ */
+const DEF_REV = {linea:0, tasa_anual:45, tipo_tasa:"fija", tasa_referencia:0, sobretasa:0, base_dias:360, plazo_meses:PLAZO_REV,
+  iva:16, iva_intereses:true, metodo_pago_minimo:"intereses_mas_capital", pago_minimo_pct_saldo:5, pago_minimo_pct_linea:1.25,
+  comisiones_iniciales:0, comision_administracion:0, periodicidad_administracion:"anual", seguro_mensual:0, seguro_opcional_mensual:0,
+  garantia_pct:0, garantia_monto:0, tiie_fondeo:6.25, rendimiento_garantia:0, garantia_meses:0, fecha_inicio:hoyISO(), fecha_calculo:hoyISO()};
+
+function calcularCATRevolvente(entrada) {
+  const p = Object.assign({}, DEF_REV, entrada);
+  const tasa = p.tipo_tasa === "variable" ? p.tasa_referencia + p.sobretasa : p.tasa_anual;
+  if (!(p.linea > 0)) throw new ErrorCAT("El monto de la línea de crédito debe ser mayor a cero.");
+  if (!(p.plazo_meses >= 1 && p.plazo_meses <= 600)) throw new ErrorCAT("El horizonte de cálculo debe estar entre 1 y 600 meses.");
+  if (p.base_dias !== 360 && p.base_dias !== 365) throw new ErrorCAT("La base de días debe ser 360 o 365.");
+  if (!(p.metodo_pago_minimo in METODOS_PAGO_MINIMO)) throw new ErrorCAT("Método de Pago Mínimo no reconocido.");
+  if (!["anual","mensual"].includes(p.periodicidad_administracion)) throw new ErrorCAT("Periodicidad de la comisión por administración no reconocida.");
+  if (tasa < 0) throw new ErrorCAT("La tasa de interés no puede ser negativa.");
+  if ([p.iva, p.pago_minimo_pct_saldo, p.pago_minimo_pct_linea, p.comisiones_iniciales, p.comision_administracion, p.seguro_mensual,
+       p.seguro_opcional_mensual, p.garantia_pct, p.garantia_monto, p.tiie_fondeo, p.rendimiento_garantia, p.garantia_meses].some(x => x < 0))
+    throw new ErrorCAT("Comisiones, seguros, garantías y tasas no pueden ser negativos.");
+  if (p.pago_minimo_pct_saldo > 100 || p.pago_minimo_pct_linea > 100) throw new ErrorCAT("Los porcentajes del Pago Mínimo no pueden superar 100%.");
+  if (p.comisiones_iniciales >= p.linea) throw new ErrorCAT("Las comisiones iniciales no pueden igualar o superar la línea de crédito.");
+
+  const reg = regimen(p.fecha_calculo), tm = tasa / 100 * 30 / p.base_dias, iva = p.iva / 100;
+  const garantia = r2(p.linea * p.garantia_pct / 100 + p.garantia_monto);
+  const costoG = r2(garantia * (p.tiie_fondeo - p.rendimiento_garantia) / 100 / 12);
+  const mesesG = Math.min(p.garantia_meses || p.plazo_meses, p.plazo_meses);
+  const filas = []; let saldo = p.linea;
+  for (let k = 1; k <= p.plazo_meses; k++) {
+    const interes = r2(saldo * tm), ivaI = p.iva_intereses ? r2(interes * iva) : 0;
+    let capital;
+    if (k === p.plazo_meses) capital = saldo;
+    else {
+      if (p.metodo_pago_minimo === "solo_intereses") capital = 0;
+      else if (p.metodo_pago_minimo === "intereses_mas_capital") capital = r2(saldo * p.pago_minimo_pct_saldo / 100);
+      else { const pm = Math.max(saldo * p.pago_minimo_pct_saldo / 100 + interes + ivaI, p.linea * p.pago_minimo_pct_linea / 100); capital = r2(pm - interes - ivaI); }
+      capital = Math.min(Math.max(capital, 0), saldo);
+    }
+    const pagoMin = r2(capital + interes + ivaI);
+    const com = p.periodicidad_administracion === "anual" ? ((k - 1) % 12 === 0 ? p.comision_administracion : 0) : p.comision_administracion;
+    const ivaC = r2(com * iva), pagoCat = r2(capital + interes + com + p.seguro_mensual);
+    filas.push({numero:k, fecha:fechaPago(p.fecha_inicio, "mensual", k), tiempo_anios:k/12, saldo_inicial:r2(saldo), capital, interes,
+      iva_interes:ivaI, pago_minimo:pagoMin, comision:com, iva_comision:ivaC, seguro:p.seguro_mensual, seguro_opcional:p.seguro_opcional_mensual,
+      costo_garantia: k <= mesesG ? costoG : 0, pago_cat:pagoCat, pago_total:r2(pagoCat + ivaI + ivaC + p.seguro_opcional_mensual),
+      saldo_final:r2(saldo - capital)});
+    saldo = r2(saldo - capital);
+  }
+  const flujos = conG => [[0, p.linea - p.comisiones_iniciales], ...filas.map(x => [x.tiempo_anios, -(x.pago_cat + (conG ? x.costo_garantia : 0))])];
+  const iCon = resolverCAT(flujos(true)), iSin = resolverCAT(flujos(false)), iOf = reg.incluye_garantia ? iCon : iSin;
+  const cat = redondearCAT(iOf), gar = garantia > 0;
+  let promo = null;
+  if (tasa === 0 && p.comisiones_iniciales === 0 && p.seguro_mensual === 0) {
+    promo = "CAT 0.0% Sin IVA.";
+    if (p.comision_administracion > 0) promo += " La comisión por administración no se considera en el cálculo del CAT.";
+  }
+  const totales = {};
+  for (const k of ["capital","interes","iva_interes","comision","iva_comision","seguro","seguro_opcional","costo_garantia","pago_cat","pago_total"]) totales[k] = suma(filas, k);
+  const ivaIni = r2(p.comisiones_iniciales * iva);
+  const adv = [];
+  if (p.tipo_tasa === "variable") adv.push("Tasa variable: se usa el valor de la referencia a la fecha de cálculo (5.1 c).");
+  if (p.seguro_opcional_mensual > 0) adv.push("Los seguros opcionales no forman parte del CAT.");
+  if (gar && !reg.incluye_garantia) adv.push(`A partir del 16-nov-2027 el CAT deberá incluir el costo de la garantía en efectivo (CAT conforme a la Circular 14/2026: ${redondearCAT(iCon).toFixed(1)}%).`);
+  if (p.plazo_meses !== PLAZO_REV) adv.push(`El plazo regulatorio es de ${PLAZO_REV} meses de 30 días (5.4.2); se calculó con ${p.plazo_meses} sólo como análisis de sensibilidad.`);
+  if (p.metodo_pago_minimo === "tarjeta_13_2011") adv.push("Regla de Pago Mínimo de tarjetas: verifique los porcentajes vigentes de las Circulares 34/2010 y 13/2011 a las que remite la definición de Pago Mínimo.");
+  const nf = x => x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  return {p, regimen:reg, cat, cat_exacto:iOf*100, cat_con_garantia:redondearCAT(iCon), cat_sin_garantia:redondearCAT(iSin),
+    garantia_exigida:gar, hay_garantia:gar, garantia, leyenda_cat:leyendaCAT(cat, gar && reg.incluye_garantia), promocion_cero:promo,
+    publicidad_tarjeta:`Tasa de interés ordinaria anual: ${tasa.toFixed(2)}% sin IVA. Comisión por administración: $${nf(p.comision_administracion)} ${p.periodicidad_administracion === "anual" ? "anual" : "mensual"} sin IVA.`,
+    tasa_aplicable:tasa, tasa_efectiva:(Math.pow(1 + tm, 12) - 1) * 100, interes_primer_mes:filas[0].interes,
+    pago_minimo_primer_mes:filas[0].pago_minimo, saldo_mes_36:filas[filas.length-1].saldo_inicial,
+    monto_neto_inicial:r2(p.linea - p.comisiones_iniciales), iva_iniciales:ivaIni,
+    monto_total_pagar:r2(totales.pago_total + p.comisiones_iniciales + ivaIni), totales, filas, advertencias:adv};
+}
+
+/* ------------------------------ Publicidad ------------------------------ */
+function percentil(valores, q, metodo = "interpolacion") {
+  if (!valores.length) throw new ErrorCAT("No hay valores de CAT para calcular el percentil.");
+  const d = [...valores].sort((a, b) => a - b);
+  if (metodo === "interpolacion") {
+    const pos = (d.length - 1) * q / 100, b = Math.floor(pos), a = Math.min(b + 1, d.length - 1);
+    return d[b] + (d[a] - d[b]) * (pos - b);
+  }
+  if (metodo === "rango_cercano") return d[Math.max(1, Math.ceil(q / 100 * d.length)) - 1];
+  throw new ErrorCAT(`Método de percentil no reconocido: ${metodo}.`);
+}
+const numero = s => (s === undefined || s === "" ? NaN : Number(s));
+function leerCATs(texto) {
+  const regs = [];
+  for (let renglon of texto.replace(/\r/g, "").split("\n")) {
+    renglon = renglon.trim(); if (!renglon) continue;
+    const partes = renglon.replace(/;/g, ",").replace(/\t/g, ",").split(",").map(x => x.trim());
+    const limpio = partes.map(x => x.replace(/[%$ ]/g, ""));
+    const cat = numero(limpio[0]); if (Number.isNaN(cat)) continue;
+    const num = i => { const v = numero(limpio[i]); return Number.isNaN(v) ? null : v; };
+    const cant = num(2);
+    regs.push({cat, monto:num(1), cantidad: cant ? Math.trunc(cant) : 1, tipo: partes.length > 3 ? partes[3].trim().toLowerCase() : ""});
+  }
+  if (regs.length && regs.every(r => r.cat <= 1)) regs.forEach(r => { r.cat *= 100; });
+  return regs;
+}
+function periodoReferencia(fechaISO) {
+  const fin = sumarDias(fechaISO.slice(0, 8) + "01", -1);
+  return [sumarMeses(fin.slice(0, 8) + "01", -5), fin];
+}
+function histograma(valores, bins = 20) {
+  const mn = Math.min(...valores), mx = Math.max(...valores), ancho = (mx - mn) / bins || 1, c = new Array(bins).fill(0);
+  for (const v of valores) c[Math.min(Math.floor((v - mn) / ancho), bins - 1)]++;
+  const tope = Math.max(...c) || 1;
+  return c.map((n, b) => ({desde: mn + ancho * b, conteo: n, altura: n / tope * 100}));
+}
+function catPublicidad(registros, fecha, origen = "otorgados", metodo = "interpolacion", hayGar = false, vd = "", vh = "") {
+  if (!registros.length) throw new ErrorCAT("Capture al menos un CAT.");
+  if (registros.some(r => r.cat < 0 || r.cantidad < 1)) throw new ErrorCAT("Los CAT no pueden ser negativos y la cantidad debe ser al menos 1.");
+  const excl = {}, validos = [];
+  for (const r of registros) { if (r.tipo in TIPOS_EXCLUIDOS) excl[r.tipo] = (excl[r.tipo] || 0) + r.cantidad; else validos.push(r); }
+  if (!validos.length) throw new ErrorCAT("Todos los registros corresponden a créditos excluidos (5.2.3).");
+  const cats = []; for (const r of validos) for (let k = 0; k < r.cantidad; k++) cats.push(r.cat);
+  const n = cats.length, p66 = percentil(cats, 66, metodo), prom = sumaPy(cats) / n;
+  const conM = validos.filter(r => r.monto);
+  const pond = conM.length ? sumaPy(conM.map(r => r.cat * r.monto * r.cantidad)) / sumaPy(conM.map(r => r.monto * r.cantidad)) : null;
+  const obs = [];
+  if (origen === "otorgados" && n < MIN_CONTRATOS) obs.push(`Con ${n} contratos (menos de ${MIN_CONTRATOS}) en los seis meses previos, debe usarse el percentil 66 de la distribución proyectada de los créditos que se prevé otorgar en los seis meses siguientes (5.2.1).`);
+  if (origen === "proyeccion" && n >= MIN_CONTRATOS) obs.push(`Si en los seis meses previos se originaron ${MIN_CONTRATOS} o más contratos, debe usarse la distribución real de esos contratos, no una proyección (5.2.2).`);
+  const reg = regimen(fecha), valor = redondearCAT(p66 / 100);
+  let vig = "";
+  if (vd && vh) { if (vh < vd) throw new ErrorCAT("La vigencia final de la oferta no puede ser anterior a la inicial."); vig = `Vigencia de la oferta: del ${fmtF(vd)} al ${fmtF(vh)}.`; }
+  else obs.push("Indique el periodo de vigencia de la oferta: es obligatorio en la publicidad (7 iv).");
+  const f = `Fecha de cálculo: ${fmtF(fecha)}.`;
+  const nueva = leyendaCAT(valor, hayGar, true, `${vig} ${f}`.trim());
+  const previa = `CAT PROMEDIO ${redondearCAT((pond !== null ? pond : prom) / 100).toFixed(1)}% Sin IVA. Para fines informativos y de comparación. ${f} ${vig}`.trim();
+  const [pi, pf] = periodoReferencia(fecha), exNom = {};
+  for (const [k, v] of Object.entries(excl)) exNom[TIPOS_EXCLUIDOS[k]] = v;
+  return {regimen:reg, n, excluidos:exNom, origen, metodo, percentil_66:p66, cat_publicidad:valor, promedio_simple:prom,
+    promedio_ponderado:pond, minimo:Math.min(...cats), maximo:Math.max(...cats), periodo_inicio:pi, periodo_fin:pf,
+    leyenda_vigente: reg.clave === "c14_2026" ? nueva : previa, leyenda_nueva:nueva, leyenda_previa:previa, observaciones:obs, histograma:histograma(cats)};
+}
+
+/* =========================================================================
+   Interfaz
+   ========================================================================= */
+const $ = s => document.querySelector(s);
+function opciones(sel, dic, etiqueta = v => v) { sel.innerHTML = Object.entries(dic).map(([k, v]) => `<option value="${k}">${esc(etiqueta(v))}</option>`).join(""); }
+function leerForm(form, numericos) {
+  const d = {};
+  for (const el of form.elements) {
+    if (!el.name || el.type === "file") continue;
+    if (el.type === "checkbox") d[el.name] = el.checked;
+    else if (numericos.includes(el.name)) d[el.name] = el.value === "" ? 0 : Number(el.value);
+    else d[el.name] = el.value;
+  }
+  return d;
+}
+const NUM_SIM = ["monto","plazo_pagos","plazo_dias","tasa_anual","tasa_referencia","sobretasa","base_dias","comision_apertura_pct","comision_apertura_monto",
+  "otras_comisiones_iniciales","comision_administracion","iva","seguro_prima_unica","seguro_prima_periodica","seguro_opcional_periodico","garantia_pct",
+  "garantia_monto","tiie_fondeo","rendimiento_garantia","garantia_periodos"];
+const NUM_REV = ["linea","tasa_anual","tasa_referencia","sobretasa","base_dias","plazo_meses","iva","pago_minimo_pct_saldo","pago_minimo_pct_linea",
+  "comisiones_iniciales","comision_administracion","seguro_mensual","seguro_opcional_mensual","garantia_pct","garantia_monto","tiie_fondeo",
+  "rendimiento_garantia","garantia_meses"];
+const avisos = (lista, clase) => lista.map(a => `<div class="aviso ${clase}">${esc(a)}</div>`).join("");
+const tarjeta = (et, v, n = "", dest = false) => `<div class="tarjeta${dest ? " dest" : ""}"><div class="et">${et}</div><div class="v${dest ? " g" : ""}">${v}</div>${n ? `<div class="n">${n}</div>` : ""}</div>`;
+let ultimoSim = null, ultimoRev = null;
+
+function pintarSim(d, r) {
+  const p = r.p, per = PERIODICIDADES[p.periodicidad], ent = ENTIDADES[d.entidad] || {};
+  const nPer = p.es_pago_unico ? `1 pago a ${p.plazo_dias} días` : `${p.plazo_pagos} pagos ${per[3]}`;
+  const capasMax = Math.max(...r.capas.map(c => c.cat_exacto)) || 1;
+  let h = `<div class="aviso info"><strong>Régimen:</strong> ${esc(r.regimen.nombre)}. ${esc(r.regimen.descripcion)}</div>`;
+  h += avisos(r.advertencias, "error");
+  h += `<div class="tarjetas">`
+    + tarjeta("CAT Sin IVA", r.cat.toFixed(1) + "%", "Exacto: " + fmtP(r.cat_exacto, 3), true)
+    + (r.garantia_exigida ? tarjeta(r.regimen.incluye_garantia ? "CAT sin el costo de la garantía" : "CAT con garantía (Circ. 14/2026)", (r.regimen.incluye_garantia ? r.cat_sin_garantia : r.cat_con_garantia).toFixed(1) + "%", "Comparativo") : "")
+    + tarjeta("Tasa ordinaria anual", fmtP(r.tasa_aplicable), "Efectiva: " + fmtP(r.tasa_efectiva))
+    + tarjeta("Pago " + (p.es_pago_unico ? "al vencimiento" : "del periodo 1"), fmt$(r.pago_periodico), nPer + ", con IVA")
+    + tarjeta("Monto total a pagar", fmt$(r.monto_total_pagar), "Carátula, num. 6 (con IVA)")
+    + tarjeta("Monto neto entregado", fmt$(r.monto_entregado), r.cargos_financiados ? "Financiado: " + fmt$(r.cargos_financiados) : "")
+    + `</div>`;
+  h += `<h3>Leyenda del CAT</h3><div class="leyenda">${esc(r.leyenda_cat)}</div>`;
+  h += `<p class="ayuda">${esc(ent.nombre || "")} · ${esc(d.producto || "")} · Fecha de cálculo ${fmtF(p.fecha_calculo)}</p>`;
+  h += `<div class="dos"><div><h3>Cómo sube el CAT capa por capa</h3><table class="capas"><thead><tr><th>Capa</th><th class="num">CAT</th><th></th></tr></thead><tbody>`
+    + r.capas.map(c => `<tr><td>${esc(c.capa)}</td><td class="num">${c.cat.toFixed(1)}%</td><td style="width:40%"><div class="barra" style="width:${Math.max(2, c.cat_exacto / capasMax * 100)}%"></div></td></tr>`).join("")
+    + `</tbody></table></div><div><h3>Integración del CAT</h3><table><tbody>`
+    + `<tr><td>Comisión de apertura</td><td class="num">${fmt$(r.comision_apertura)}</td></tr>`
+    + `<tr><td>Cargos a la firma (total)</td><td class="num">${fmt$(r.cargos_iniciales)}</td></tr>`
+    + `<tr><td>Intereses del plazo</td><td class="num">${fmt$(r.totales.interes)}</td></tr>`
+    + `<tr><td>Comisiones periódicas</td><td class="num">${fmt$(r.totales.comision)}</td></tr>`
+    + `<tr><td>Seguros obligatorios</td><td class="num">${fmt$(r.totales.seguro)}</td></tr>`
+    + `<tr><td>Garantía en efectivo exigida</td><td class="num">${fmt$(r.garantia)}</td></tr>`
+    + `<tr><td>Costo de la garantía (TIIE de Fondeo ${fmtP(p.tiie_fondeo)})</td><td class="num">${fmt$(r.totales.costo_garantia)}</td></tr>`
+    + `<tr><td>IVA (no entra al CAT)</td><td class="num">${fmt$(r.totales.iva_interes + r.totales.iva_comision + r.iva_iniciales)}</td></tr>`
+    + `</tbody></table></div></div>`;
+  h += `<h3>Tabla de pagos</h3><div class="acciones no-imprimir"><button class="boton sec chico" type="button" id="csv-sim">Descargar CSV</button><button class="boton sec chico" type="button" onclick="window.print()">Imprimir</button></div>`;
+  h += `<div class="desplaza"><table><thead><tr><th class="num">#</th><th>Fecha</th><th class="num">Saldo inicial</th><th class="num">Capital</th><th class="num">Interés</th><th class="num">IVA interés</th><th class="num">Comisión</th><th class="num">Seguro</th><th class="num">Costo garantía</th><th class="num">Pago para el CAT</th><th class="num">Pago total</th><th class="num">Saldo final</th></tr></thead><tbody>`
+    + r.filas.map(f => `<tr><td class="num">${f.numero}</td><td>${fmtF(f.fecha)}</td><td class="num">${fmt$(f.saldo_inicial)}</td><td class="num">${fmt$(f.capital)}</td><td class="num">${fmt$(f.interes)}</td><td class="num">${fmt$(f.iva_interes)}</td><td class="num">${fmt$(f.comision)}</td><td class="num">${fmt$(f.seguro)}</td><td class="num">${fmt$(f.costo_garantia)}</td><td class="num">${fmt$(f.pago_cat)}</td><td class="num">${fmt$(f.pago_total)}</td><td class="num">${fmt$(f.saldo_final)}</td></tr>`).join("")
+    + `<tr class="total"><td></td><td>Totales</td><td></td><td class="num">${fmt$(r.totales.capital)}</td><td class="num">${fmt$(r.totales.interes)}</td><td class="num">${fmt$(r.totales.iva_interes)}</td><td class="num">${fmt$(r.totales.comision)}</td><td class="num">${fmt$(r.totales.seguro)}</td><td class="num">${fmt$(r.totales.costo_garantia)}</td><td class="num">${fmt$(r.totales.pago_cat)}</td><td class="num">${fmt$(r.totales.pago_total)}</td><td></td></tr></tbody></table></div>`;
+  h += `<details><summary>Metodología</summary><p>El CAT es la tasa anual <em>i</em> que iguala el valor presente de las disposiciones con el de los pagos (num. 4.1), con exponentes en años: número de periodo ÷ periodos por año (num. 5.1 f) o días/360 si hay un solo pago. Incluye intereses, comisiones y costos exigidos (incluidos los financiados, que se suman a la disposición y se registran como pago a la firma, num. 4.2 a), seguros obligatorios y, desde el 16/11/2027, el costo neto de la garantía en efectivo valuada a la TIIE de Fondeo (num. 4.2 d Bis). No incluye IVA, seguros opcionales ni cargos por atraso. Se redondea a un decimal (num. 7).</p></details>`;
+  $("#rsim").innerHTML = h;
+  $("#csv-sim").onclick = () => descargar("simulacion_cat.csv", csv(d, r, ["numero","fecha","saldo_inicial","capital","interes","iva_interes","comision","iva_comision","seguro","seguro_opcional","costo_garantia","pago_cat","pago_total","saldo_final"]));
+}
+function csv(d, r, cols) {
+  const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v;
+  const l = [["Producto", d.producto || ""], ["Régimen", r.regimen.nombre], ["CAT (%) Sin IVA", r.cat.toFixed(1)], ["Leyenda", r.leyenda_cat],
+    ["TIIE de Fondeo (%)", d.tiie_fondeo], ["Fecha de cálculo", d.fecha_calculo], [], cols, ...r.filas.map(f => cols.map(c => f[c]))];
+  return "﻿" + l.map(x => x.map(q).join(",")).join("\r\n") + "\r\n";
+}
+function descargar(nombre, texto) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([texto], {type: "text/csv;charset=utf-8"})); a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function pintarRev(d, r) {
+  let h = `<div class="aviso info"><strong>Régimen:</strong> ${esc(r.regimen.nombre)}. ${esc(r.regimen.descripcion)}</div>`;
+  h += avisos(r.advertencias, "error");
+  if (r.promocion_cero) h += `<div class="aviso ok"><strong>Promoción sin intereses (5.4.3.1):</strong> ${esc(r.promocion_cero)}</div>`;
+  h += `<div class="tarjetas">`
+    + tarjeta("CAT Sin IVA", r.cat.toFixed(1) + "%", "Exacto: " + fmtP(r.cat_exacto, 3), true)
+    + (r.garantia_exigida ? tarjeta(r.regimen.incluye_garantia ? "CAT sin el costo de la garantía" : "CAT con garantía (Circ. 14/2026)", (r.regimen.incluye_garantia ? r.cat_sin_garantia : r.cat_con_garantia).toFixed(1) + "%", "Comparativo") : "")
+    + tarjeta("Tasa ordinaria anual", fmtP(r.tasa_aplicable), "Efectiva: " + fmtP(r.tasa_efectiva))
+    + tarjeta("Pago Mínimo del mes 1", fmt$(r.pago_minimo_primer_mes), "Interés: " + fmt$(r.interes_primer_mes))
+    + tarjeta("Saldo que se liquida en el mes " + r.filas.length, fmt$(r.saldo_mes_36), "num. 5.4.2")
+    + tarjeta("Monto total a pagar", fmt$(r.monto_total_pagar), "Con IVA, " + r.filas.length + " meses")
+    + `</div>`;
+  h += `<h3>Leyenda del CAT</h3><div class="leyenda">${esc(r.leyenda_cat)}</div>`;
+  h += `<h3>Publicidad de tarjetas (num. 7)</h3><div class="leyenda sec">${esc(r.publicidad_tarjeta)}</div>`;
+  h += `<h3>Tabla de 36 meses</h3><div class="acciones no-imprimir"><button class="boton sec chico" type="button" id="csv-rev">Descargar CSV</button></div>`;
+  h += `<div class="desplaza"><table><thead><tr><th class="num">Mes</th><th>Fecha</th><th class="num">Saldo inicial</th><th class="num">Capital</th><th class="num">Interés</th><th class="num">IVA interés</th><th class="num">Pago Mínimo</th><th class="num">Comisión</th><th class="num">Seguro</th><th class="num">Costo garantía</th><th class="num">Pago para el CAT</th><th class="num">Saldo final</th></tr></thead><tbody>`
+    + r.filas.map(f => `<tr><td class="num">${f.numero}</td><td>${fmtF(f.fecha)}</td><td class="num">${fmt$(f.saldo_inicial)}</td><td class="num">${fmt$(f.capital)}</td><td class="num">${fmt$(f.interes)}</td><td class="num">${fmt$(f.iva_interes)}</td><td class="num">${fmt$(f.pago_minimo)}</td><td class="num">${fmt$(f.comision)}</td><td class="num">${fmt$(f.seguro)}</td><td class="num">${fmt$(f.costo_garantia)}</td><td class="num">${fmt$(f.pago_cat)}</td><td class="num">${fmt$(f.saldo_final)}</td></tr>`).join("")
+    + `<tr class="total"><td></td><td>Totales</td><td></td><td class="num">${fmt$(r.totales.capital)}</td><td class="num">${fmt$(r.totales.interes)}</td><td class="num">${fmt$(r.totales.iva_interes)}</td><td></td><td class="num">${fmt$(r.totales.comision)}</td><td class="num">${fmt$(r.totales.seguro)}</td><td class="num">${fmt$(r.totales.costo_garantia)}</td><td class="num">${fmt$(r.totales.pago_cat)}</td><td></td></tr></tbody></table></div>`;
+  $("#rrev").innerHTML = h;
+  $("#csv-rev").onclick = () => descargar("simulacion_cat_revolvente.csv", csv(d, r, ["numero","fecha","saldo_inicial","capital","interes","iva_interes","pago_minimo","comision","iva_comision","seguro","seguro_opcional","costo_garantia","pago_cat","pago_total","saldo_final"]));
+}
+
+function pintarPub(r) {
+  let h = `<div class="aviso info"><strong>Régimen a la fecha de cálculo:</strong> ${esc(r.regimen.nombre)}. Periodo de referencia de los seis meses previos: ${fmtF(r.periodo_inicio)} al ${fmtF(r.periodo_fin)}.</div>`;
+  h += avisos(r.observaciones, "error");
+  const ex = Object.entries(r.excluidos);
+  if (ex.length) h += `<div class="aviso info"><strong>Excluidos (5.2.3):</strong> ${ex.map(([k, v]) => `${esc(k)}: ${v}`).join(" · ")}</div>`;
+  h += `<div class="tarjetas">` + tarjeta("CAT de publicidad (P66)", r.cat_publicidad.toFixed(1) + "%", "Exacto: " + fmtP(r.percentil_66, 3), true)
+    + tarjeta("Contratos considerados", r.n.toLocaleString("es-MX"), r.origen === "proyeccion" ? "Proyección" : "Otorgados")
+    + tarjeta("CAT promedio simple", r.promedio_simple.toFixed(1) + "%")
+    + (r.promedio_ponderado !== null ? tarjeta("CAT promedio ponderado por monto", r.promedio_ponderado.toFixed(1) + "%", "Régimen previo") : "")
+    + tarjeta("Mínimo / máximo", `${r.minimo.toFixed(1)}% / ${r.maximo.toFixed(1)}%`) + `</div>`;
+  h += `<h3>Leyenda para publicidad vigente</h3><div class="leyenda">${esc(r.leyenda_vigente)}</div>`;
+  if (r.regimen.clave !== "c14_2026") h += `<h3>Leyenda a partir del 16/11/2027</h3><div class="leyenda sec">${esc(r.leyenda_nueva)}</div>`;
+  h += `<h3>Distribución del CAT</h3><div class="hist">` + r.histograma.map(b => `<div class="${b.desde <= r.percentil_66 ? "v" : ""}" style="height:${b.altura}%" title="desde ${b.desde.toFixed(1)}%: ${b.conteo}"></div>`).join("")
+    + `</div><div class="hist-et"><span>${r.minimo.toFixed(1)}%</span><span>P66 = ${r.percentil_66.toFixed(2)}%</span><span>${r.maximo.toFixed(1)}%</span></div>`
+    + `<p class="ayuda">En verde, los intervalos hasta el percentil 66: dos de cada tres clientes obtienen un CAT igual o menor al anunciado.</p>`;
+  $("#rpub").innerHTML = h;
+}
+
+const GRUPO_PILL = r => !r.aplica ? `<span class="p med">No aplica</span>` : r.vigente ? `<span class="p si">Vigente</span>` : `<span class="p no">Desde 16/11/2027</span>`;
+function pintarDisp() {
+  const ent = $("#disp-entidad").value, fecha = $("#disp-fecha").value || hoyISO(), e = ENTIDADES[ent], reforma = fecha >= FECHA_REFORMA;
+  $("#disp-desc").innerHTML = `<strong>${esc(e.nombre)}</strong> · ${esc(e.ley)} · ${esc(e.supervisor)}`;
+  const lista = REQUISITOS[ent][reforma ? "despues" : "antes"];
+  const grupos = {};
+  for (const r of lista) (grupos[r.grupo] = grupos[r.grupo] || []).push(r);
+  let h = "";
+  for (const [g, rs] of Object.entries(grupos)) {
+    h += `<h3>${esc(g)}</h3><div class="desplaza"><table><thead><tr><th style="width:20%">Requisito</th><th>Detalle</th><th style="width:20%">Fuente</th><th style="width:120px">Estado</th></tr></thead><tbody>`
+      + rs.map(r => `<tr><td><strong>${esc(r.requisito)}</strong>${r.nuevo ? ' <span class="p med">Circ. 14/2026</span>' : ""}</td><td>${esc(r.detalle)}</td><td>${esc(r.fuente)}</td><td>${GRUPO_PILL(r)}</td></tr>`).join("")
+      + `</tbody></table></div>`;
+  }
+  $("#rdisp").innerHTML = h;
+}
+
+/* ----------------------------- Ejemplos ----------------------------- */
+const EJ_SIM = {
+  base:  {monto:50000, periodicidad:"mensual", plazo_pagos:12, tasa_anual:24, comision_apertura_pct:0, seguro_prima_periodica:0, garantia_pct:0},
+  capas: {monto:50000, periodicidad:"mensual", plazo_pagos:12, tasa_anual:24, comision_apertura_pct:2, seguro_prima_periodica:45, garantia_pct:10, tiie_fondeo:7},
+  garliq:{monto:150000, periodicidad:"mensual", plazo_pagos:24, tasa_anual:24, comision_apertura_pct:2, seguro_prima_periodica:45, garantia_pct:10, tiie_fondeo:6.2},
+  unico1:{monto:150000, periodicidad:"pago_unico", plazo_dias:180, tasa_anual:13.5, comision_apertura_pct:2.5, seguro_prima_periodica:0, garantia_pct:0},
+  unico2:{monto:50000, periodicidad:"pago_unico", plazo_dias:90, tasa_anual:24, comision_apertura_pct:0, comision_apertura_monto:1000, seguro_prima_unica:500, seguro_prima_periodica:0, garantia_pct:0, garantia_monto:10000, tiie_fondeo:8.5},
+  dias30:{monto:10000, periodicidad:"pago_unico", plazo_dias:30, tasa_anual:36, comision_apertura_pct:0, seguro_prima_periodica:0, garantia_pct:0}
+};
+const EJ_PUB = {
+  mas100: ["0.278,60000,10","0.294,50000,10","0.312,40000,10","0.339,30000,10","0.351,25000,10","0.365,20000,10","0.398,15000,10","0.413,12000,10","0.447,10000,10","0.456,8000,10","0.469,7000,10","0.482,5000,10"],
+  menos100: ["0.34,,26","0.35,,18"],
+  taller: ["38.2","39.1","39.9","40.2","40.7","41.0","41.5","42.8","43.3","44.1","45.6","46.9"]
+};
+
+/* ----------------------------- Arranque ----------------------------- */
+function calcularSim() {
+  const d = leerForm($("#fsim"), NUM_SIM);
+  try { ultimoSim = calcularCAT(d); pintarSim(d, ultimoSim); }
+  catch (e) { if (!(e instanceof ErrorCAT)) throw e; $("#rsim").innerHTML = avisos([e.message], "error"); }
+}
+function calcularRev() {
+  const d = leerForm($("#frev"), NUM_REV);
+  try { ultimoRev = calcularCATRevolvente(d); pintarRev(d, ultimoRev); }
+  catch (e) { if (!(e instanceof ErrorCAT)) throw e; $("#rrev").innerHTML = avisos([e.message], "error"); }
+}
+async function calcularPub() {
+  const f = $("#fpub"), arch = f.elements.archivo.files[0];
+  try {
+    const texto = arch ? await arch.text() : f.elements.cats.value;
+    const r = catPublicidad(leerCATs(texto), f.elements.fecha_calculo.value || hoyISO(), f.elements.origen.value, f.elements.metodo.value,
+      f.elements.garantia.checked, f.elements.vigencia_desde.value, f.elements.vigencia_hasta.value);
+    pintarPub(r);
+  } catch (e) { if (!(e instanceof ErrorCAT)) throw e; $("#rpub").innerHTML = avisos([e.message], "error"); }
+}
+function iniciar() {
+  const hoy = hoyISO(), fCalc = hoy < FECHA_REFORMA ? FECHA_REFORMA : hoy;
+  for (const form of ["#fsim", "#frev"]) {
+    const f = $(form);
+    opciones(f.elements.entidad, ENTIDADES, e => e.nombre);
+    f.elements.fecha_calculo.value = fCalc; f.elements.fecha_inicio.value = fCalc;
+    f.elements.fecha_calculo.defaultValue = fCalc; f.elements.fecha_inicio.defaultValue = fCalc;
+  }
+  opciones($("#fsim").elements.periodicidad, PERIODICIDADES, v => v[2]);
+  $("#fsim").elements.periodicidad.value = "mensual";
+  opciones($("#frev").elements.metodo_pago_minimo, METODOS_PAGO_MINIMO);
+  $("#fpub").elements.fecha_calculo.value = fCalc;
+  opciones($("#disp-entidad"), ENTIDADES, e => e.nombre);
+  $("#disp-fecha").value = fCalc;
+  for (const b of document.querySelectorAll("nav.pestanas button")) b.onclick = () => {
+    document.querySelectorAll("nav.pestanas button, main section").forEach(x => x.classList.remove("activa"));
+    b.classList.add("activa"); $("#" + b.dataset.p).classList.add("activa");
+  };
+  $("#fsim").onsubmit = e => { e.preventDefault(); calcularSim(); };
+  $("#frev").onsubmit = e => { e.preventDefault(); calcularRev(); };
+  $("#fpub").onsubmit = e => { e.preventDefault(); calcularPub(); };
+  for (const b of document.querySelectorAll("[data-ej]")) b.onclick = () => {
+    const f = $("#fsim"); f.reset();
+    for (const [k, v] of Object.entries(EJ_SIM[b.dataset.ej])) f.elements[k].value = v;
+    calcularSim();
+  };
+  for (const b of document.querySelectorAll("[data-pub]")) b.onclick = () => {
+    const f = $("#fpub"); f.elements.cats.value = EJ_PUB[b.dataset.pub].join("\n");
+    f.elements.origen.value = b.dataset.pub === "menos100" ? "proyeccion" : "otorgados";
+  };
+  $("#disp-entidad").onchange = pintarDisp; $("#disp-fecha").onchange = pintarDisp;
+  pintarDisp(); calcularSim(); calcularRev();
+}
+document.addEventListener("DOMContentLoaded", iniciar);
+</script>
+</body>
+</html>
